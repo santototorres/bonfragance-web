@@ -81,23 +81,36 @@ function getNoteCategory(note) {
   return 'Otras';
 }
 
-function getEffectiveUnitPrice(quantity, product) {
+function getLineSubtotal(quantity, product) {
   const qty = Math.max(1, Number(quantity) || 1);
   const base = Number(product.price) || 0;
-  const tiers = [
-    { min: 30, val: product.price_30 },
-    { min: 12, val: product.price_12 },
-    { min: 6, val: product.price_6 },
-    { min: 4, val: product.price_4 },
-    { min: 3, val: product.price_3 },
-    { min: 2, val: product.price_2 }
-  ];
-  for (const t of tiers) {
-    if (qty >= t.min && t.val !== null && t.val !== undefined && Number(t.val) > 0) {
-      return Number(t.val);
+
+  if (qty === 2 && product.price_2 !== null && product.price_2 !== undefined && Number(product.price_2) > 0) {
+    return Number(product.price_2);
+  }
+  if (qty === 3 && product.price_3 !== null && product.price_3 !== undefined && Number(product.price_3) > 0) {
+    return Number(product.price_3);
+  }
+  if (qty >= 4) {
+    const unitTiers = [
+      { min: 30, val: product.price_30 },
+      { min: 12, val: product.price_12 },
+      { min: 6, val: product.price_6 },
+      { min: 4, val: product.price_4 }
+    ];
+    for (const t of unitTiers) {
+      if (qty >= t.min && t.val !== null && t.val !== undefined && Number(t.val) > 0) {
+        return qty * Number(t.val);
+      }
     }
   }
-  return base;
+  return qty * base;
+}
+
+function getEffectiveUnitPrice(quantity, product) {
+  const qty = Math.max(1, Number(quantity) || 1);
+  const subtotal = getLineSubtotal(qty, product);
+  return Math.round(subtotal / qty);
 }
 
 function formatCOP(amount) {
@@ -827,12 +840,31 @@ window.openLightbox = function (product) {
                   </tr>
                 </thead>
                 <tbody>
-                  ${volumeRows.map(r => `
-                    <tr class="border-b border-gray-100 last:border-0">
-                      <td class="py-1.5 font-medium">${r.qty === 1 ? '1 unidad' : `Desde ${r.qty}`}</td>
-                      <td class="py-1.5 text-right font-semibold text-bf-red">${r.qty === 1 ? formatCOP(r.price) : `${formatCOP(r.price)} c/u`}</td>
-                    </tr>
-                  `).join('')}
+                  ${volumeRows.map(r => {
+                    if (r.qty === 1) {
+                      return `
+                        <tr class="border-b border-gray-100 last:border-0">
+                          <td class="py-1.5 font-medium">1 unidad</td>
+                          <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)}</td>
+                        </tr>
+                      `;
+                    }
+                    if (r.qty === 2 || r.qty === 3) {
+                      const perUnit = Math.round(Number(r.price) / r.qty);
+                      return `
+                        <tr class="border-b border-gray-100 last:border-0">
+                          <td class="py-1.5 font-medium">${r.qty} unidades</td>
+                          <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)} total (${formatCOP(perUnit)} c/u)</td>
+                        </tr>
+                      `;
+                    }
+                    return `
+                      <tr class="border-b border-gray-100 last:border-0">
+                        <td class="py-1.5 font-medium">Desde ${r.qty}</td>
+                        <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)} c/u</td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
               <p class="text-[10px] tracking-wider opacity-70 mt-3">Combina referencias de la misma tarifa para alcanzar el descuento.</p>
@@ -857,7 +889,7 @@ window.openLightbox = function (product) {
                 <button type="button" id="lb-qty-plus" aria-label="Aumentar cantidad" class="w-10 h-12 text-base hover:bg-gray-100 transition-colors">+</button>
               </div>
               <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-4 px-3 text-[11px] tracking-[0.12em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
-                Agregar 1 · ${formatCOP(product.price)} c/u · Total ${formatCOP(product.price)}
+                Agregar 1 · Total ${formatCOP(product.price)}
               </button>
             </div>
           `}
@@ -885,11 +917,13 @@ window.openLightbox = function (product) {
   const addBtn = document.getElementById('lb-add-cart');
 
   const updateLightboxPricing = () => {
+    const subtotal = getLineSubtotal(lbQty, product);
     const unitPrice = getEffectiveUnitPrice(lbQty, product);
-    const subtotal = lbQty * unitPrice;
-    const unitSavings = Math.max(0, (Number(product.price) || 0) - unitPrice);
+    const lineSavings = Math.max(0, (lbQty * (Number(product.price) || 0)) - subtotal);
+    const unitSavings = Math.round(lineSavings / lbQty);
+
     if (qtyEl) qtyEl.textContent = lbQty;
-    if (unitPriceEl) unitPriceEl.textContent = `${formatCOP(unitPrice)} c/u`;
+    if (unitPriceEl) unitPriceEl.textContent = (lbQty >= 4) ? `${formatCOP(unitPrice)} c/u` : formatCOP(unitPrice) + (lbQty > 1 ? ' c/u' : '');
     if (subtotalEl) subtotalEl.textContent = formatCOP(subtotal);
     if (savingsLineEl) {
       if (unitSavings > 0) {
@@ -899,7 +933,13 @@ window.openLightbox = function (product) {
         savingsLineEl.classList.add('hidden');
       }
     }
-    if (addBtn) addBtn.textContent = `Agregar ${lbQty} · ${formatCOP(unitPrice)} c/u · Total ${formatCOP(subtotal)}`;
+    if (addBtn) {
+      if (lbQty >= 4) {
+        addBtn.textContent = `Agregar ${lbQty} · ${formatCOP(unitPrice)} c/u · Total ${formatCOP(subtotal)}`;
+      } else {
+        addBtn.textContent = `Agregar ${lbQty} · Total ${formatCOP(subtotal)}`;
+      }
+    }
   };
 
   if (minusBtn) minusBtn.addEventListener('click', () => { if (lbQty > 1) { lbQty--; updateLightboxPricing(); } });
@@ -991,11 +1031,11 @@ function updateCartUI() {
 
   cart.forEach(item => {
     const qty = Math.max(1, Number(item.quantity) || 1);
-    const unitPrice = getEffectiveUnitPrice(qty, item);
-    const unitSavings = Math.max(0, (Number(item.price) || 0) - unitPrice);
+    const lineSubtotal = getLineSubtotal(qty, item);
+    const lineSavings = Math.max(0, (qty * (Number(item.price) || 0)) - lineSubtotal);
     count += qty;
-    totalSavings += unitSavings * qty;
-    finalTotal += qty * unitPrice;
+    totalSavings += lineSavings;
+    finalTotal += lineSubtotal;
   });
 
   if (cartToggleBtn) {
@@ -1016,8 +1056,8 @@ function updateCartUI() {
   } else {
     cart.forEach(item => {
       const qty = Math.max(1, Number(item.quantity) || 1);
+      const lineSubtotal = getLineSubtotal(qty, item);
       const unitPrice = getEffectiveUnitPrice(qty, item);
-      const lineSubtotal = qty * unitPrice;
 
       const el = document.createElement('div');
       el.className = 'flex gap-4 items-center border-b border-gray-100 pb-4 fade-in';
