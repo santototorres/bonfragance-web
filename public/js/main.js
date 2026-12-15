@@ -81,7 +81,8 @@ function getNoteCategory(note) {
   return 'Otras';
 }
 
-function getEffectiveUnitPrice(product, qty) {
+function getEffectiveUnitPrice(quantity, product) {
+  const qty = Math.max(1, Number(quantity) || 1);
   const base = Number(product.price) || 0;
   const tiers = [
     { min: 30, val: product.price_30 },
@@ -782,7 +783,10 @@ window.openLightbox = function (product) {
             <span id="lb-unit-price" class="text-2xl font-light tracking-widest text-bf-red">${formatCOP(product.price)}</span>
             ${hasCompare ? `<span class="text-sm text-gray-400 line-through">${formatCOP(product.compare_at_price)}</span>` : ''}
           </div>
-          <p class="text-[11px] uppercase tracking-widest opacity-60 mt-1">Subtotal: <span id="lb-subtotal" class="font-semibold text-bf-black">${formatCOP(product.price)}</span></p>
+          <p class="text-[11px] uppercase tracking-widest opacity-60 mt-1">
+            Subtotal: <span id="lb-subtotal" class="font-semibold text-bf-black">${formatCOP(product.price)}</span>
+            <span id="lb-savings-line" class="hidden ml-2 text-bf-red font-semibold"></span>
+          </p>
 
           ${product.description ? `<p class="text-xs md:text-sm leading-relaxed opacity-80 mt-4">${escHtml(product.description)}</p>` : ''}
 
@@ -825,8 +829,8 @@ window.openLightbox = function (product) {
                 <tbody>
                   ${volumeRows.map(r => `
                     <tr class="border-b border-gray-100 last:border-0">
-                      <td class="py-1.5 font-medium">${r.qty === 1 ? '1 unidad' : `${r.qty}+ unidades`}</td>
-                      <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)}</td>
+                      <td class="py-1.5 font-medium">${r.qty === 1 ? '1 unidad' : `Desde ${r.qty}`}</td>
+                      <td class="py-1.5 text-right font-semibold text-bf-red">${r.qty === 1 ? formatCOP(r.price) : `${formatCOP(r.price)} c/u`}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -852,8 +856,8 @@ window.openLightbox = function (product) {
                 <span id="lb-qty-val" class="w-10 text-center text-xs font-semibold">1</span>
                 <button type="button" id="lb-qty-plus" aria-label="Aumentar cantidad" class="w-10 h-12 text-base hover:bg-gray-100 transition-colors">+</button>
               </div>
-              <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-4 px-3 text-xs tracking-[0.15em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
-                Agregar 1 · ${formatCOP(product.price)} c/u
+              <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-4 px-3 text-[11px] tracking-[0.12em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
+                Agregar 1 · ${formatCOP(product.price)} c/u · Total ${formatCOP(product.price)}
               </button>
             </div>
           `}
@@ -875,17 +879,27 @@ window.openLightbox = function (product) {
   const qtyEl = document.getElementById('lb-qty-val');
   const unitPriceEl = document.getElementById('lb-unit-price');
   const subtotalEl = document.getElementById('lb-subtotal');
+  const savingsLineEl = document.getElementById('lb-savings-line');
   const minusBtn = document.getElementById('lb-qty-minus');
   const plusBtn = document.getElementById('lb-qty-plus');
   const addBtn = document.getElementById('lb-add-cart');
 
   const updateLightboxPricing = () => {
-    const unitPrice = getEffectiveUnitPrice(product, lbQty);
-    const subtotal = unitPrice * lbQty;
+    const unitPrice = getEffectiveUnitPrice(lbQty, product);
+    const subtotal = lbQty * unitPrice;
+    const unitSavings = Math.max(0, (Number(product.price) || 0) - unitPrice);
     if (qtyEl) qtyEl.textContent = lbQty;
-    if (unitPriceEl) unitPriceEl.textContent = formatCOP(unitPrice);
+    if (unitPriceEl) unitPriceEl.textContent = `${formatCOP(unitPrice)} c/u`;
     if (subtotalEl) subtotalEl.textContent = formatCOP(subtotal);
-    if (addBtn) addBtn.textContent = `Agregar ${lbQty} · ${formatCOP(unitPrice)} c/u`;
+    if (savingsLineEl) {
+      if (unitSavings > 0) {
+        savingsLineEl.textContent = `· Ahorras ${formatCOP(unitSavings)} c/u`;
+        savingsLineEl.classList.remove('hidden');
+      } else {
+        savingsLineEl.classList.add('hidden');
+      }
+    }
+    if (addBtn) addBtn.textContent = `Agregar ${lbQty} · ${formatCOP(unitPrice)} c/u · Total ${formatCOP(subtotal)}`;
   };
 
   if (minusBtn) minusBtn.addEventListener('click', () => { if (lbQty > 1) { lbQty--; updateLightboxPricing(); } });
@@ -972,15 +986,16 @@ function updateCartUI() {
   const savingsEl = document.getElementById('cart-savings');
 
   let count = 0;
-  let regularTotal = 0;
+  let totalSavings = 0;
   let finalTotal = 0;
 
   cart.forEach(item => {
     const qty = Math.max(1, Number(item.quantity) || 1);
-    const unitPrice = getEffectiveUnitPrice(item, qty);
+    const unitPrice = getEffectiveUnitPrice(qty, item);
+    const unitSavings = Math.max(0, (Number(item.price) || 0) - unitPrice);
     count += qty;
-    regularTotal += (Number(item.price) || 0) * qty;
-    finalTotal += unitPrice * qty;
+    totalSavings += unitSavings * qty;
+    finalTotal += qty * unitPrice;
   });
 
   if (cartToggleBtn) {
@@ -1001,8 +1016,8 @@ function updateCartUI() {
   } else {
     cart.forEach(item => {
       const qty = Math.max(1, Number(item.quantity) || 1);
-      const unitPrice = getEffectiveUnitPrice(item, qty);
-      const lineSubtotal = unitPrice * qty;
+      const unitPrice = getEffectiveUnitPrice(qty, item);
+      const lineSubtotal = qty * unitPrice;
 
       const el = document.createElement('div');
       el.className = 'flex gap-4 items-center border-b border-gray-100 pb-4 fade-in';
@@ -1041,7 +1056,7 @@ function updateCartUI() {
     });
   }
 
-  const savings = Math.max(0, regularTotal - finalTotal);
+  const savings = Math.max(0, totalSavings);
   if (savingsRow && savingsEl) {
     if (savings > 0) {
       savingsRow.classList.remove('hidden');
@@ -1104,7 +1119,7 @@ window.checkoutCart = function () {
       brand: item.brand,
       size: item.size,
       quantity: item.quantity,
-      price: getEffectiveUnitPrice(item, item.quantity)
+      price: getEffectiveUnitPrice(item.quantity, item)
     }));
 
     try {
