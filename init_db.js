@@ -85,6 +85,15 @@ function parseNotes(raw) {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('❌ BLOQUEADO: init_db.js está desactivado en producción porque ejecuta DELETE FROM Product.');
+    process.exit(1);
+  }
+  if (!process.argv.includes('--allow-destructive-reset')) {
+    console.error('❌ BLOQUEADO: init_db.js borra y reinserta toda la tabla Product. Si estás en desarrollo y realmente deseas reinicializar, pasa el flag --allow-destructive-reset.');
+    process.exit(1);
+  }
+
   console.log('Connecting to database...');
   const pool = mysql.createPool(process.env.DATABASE_URL);
   
