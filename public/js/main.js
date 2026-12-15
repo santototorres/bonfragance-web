@@ -1,6 +1,7 @@
 /**
  * Bon Fragance — main.js
- * Catálogo, buscador con dropdown (debounce 200ms + teclado), filtros (Perfil Olfativo y Notas),
+ * Catálogo, buscador con dropdown (debounce 200ms + teclado),
+ * 6 grupos de filtros (Categoría, Perfil Olfativo, Tamaño, Ocasión, Intensidad, Notas),
  * lightbox multi-imagen y carrito con precios por volumen.
  */
 
@@ -16,17 +17,26 @@ const WHATSAPP_NUMBER = '573163358519';
 
 let activeFilters = {
   search: '',
+  categorias: [],
   familias: [],
+  tamanos: [],
+  ocasiones: [],
+  intensidad: [],
   notas: []
 };
 
+const SIMPLE_FILTER_GROUPS = [
+  { key: 'categorias', field: 'category', label: 'Categoría', searchId: 'search-category', containerId: 'filter-categorias', toggleId: 'toggle-categorias' },
+  { key: 'familias', field: 'family', label: 'Perfil', searchId: 'search-family', containerId: 'filter-familias', toggleId: 'toggle-familias' },
+  { key: 'tamanos', field: 'size', label: 'Tamaño', searchId: 'search-size', containerId: 'filter-tamanos', toggleId: 'toggle-tamanos' },
+  { key: 'ocasiones', field: 'occasion', label: 'Ocasión', searchId: 'search-occasion', containerId: 'filter-ocasiones', toggleId: 'toggle-ocasiones' },
+  { key: 'intensidad', field: 'intensity', label: 'Intensidad', searchId: 'search-intensity', containerId: 'filter-intensidad', toggleId: 'toggle-intensidad' }
+];
+
 let filterUIState = {
-  familySearch: '',
-  notesSearch: '',
-  showAllFamilies: false,
-  showAllNotes: false,
-  allFamilies: [],
-  allNotes: []
+  search: { categorias: '', familias: '', tamanos: '', ocasiones: '', intensidad: '', notas: '' },
+  showAll: { categorias: false, familias: false, tamanos: false, ocasiones: false, intensidad: false, notas: false },
+  options: { categorias: [], familias: [], tamanos: [], ocasiones: [], intensidad: [], notas: [] }
 };
 
 const NOTE_GROUPS = [
@@ -161,18 +171,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     const resetAll = () => {
-      activeFilters = { search: '', familias: [], notas: [] };
-      filterUIState.familySearch = '';
-      filterUIState.notesSearch = '';
-      const sf = document.getElementById('search-family');
+      activeFilters = { search: '', categorias: [], familias: [], tamanos: [], ocasiones: [], intensidad: [], notas: [] };
+      Object.keys(filterUIState.search).forEach(k => { filterUIState.search[k] = ''; });
+      SIMPLE_FILTER_GROUPS.forEach(g => {
+        const el = document.getElementById(g.searchId);
+        if (el) el.value = '';
+        renderSimpleFilterGroup(g);
+      });
       const sn = document.getElementById('search-notes');
-      if (sf) sf.value = '';
       if (sn) sn.value = '';
       const sDesktop = document.getElementById('search-input');
       const sMobile = document.getElementById('search-input-mobile');
       if (sDesktop) sDesktop.value = '';
       if (sMobile) sMobile.value = '';
-      renderFamilyFilter();
       renderNotesFilter();
       applyFiltersAndRender();
     };
@@ -348,73 +359,78 @@ function initSearch() {
   });
 }
 
-// ── Filters (Perfil Olfativo & Notas Olfativas) ───────────────────────────────
+// ── Filters (6 grupos: Categoría, Perfil, Tamaño, Ocasión, Intensidad, Notas) ──
 
 function initFilters() {
-  const famSet = new Set();
-  const notesSet = new Set();
+  const sets = { categorias: new Set(), familias: new Set(), tamanos: new Set(), ocasiones: new Set(), intensidad: new Set(), notas: new Set() };
 
   allProducts.forEach(p => {
-    if (p.family && p.family !== 'Otro') famSet.add(p.family.trim());
-    (p.notes || []).forEach(n => { if (n) notesSet.add(n.trim()); });
+    SIMPLE_FILTER_GROUPS.forEach(g => {
+      const val = p[g.field] ? String(p[g.field]).trim() : '';
+      if (val && val !== 'Otro') sets[g.key].add(val);
+    });
+    (p.notes || []).forEach(n => { if (n) sets.notas.add(n.trim()); });
   });
 
-  filterUIState.allFamilies = Array.from(famSet).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-  filterUIState.allNotes = Array.from(notesSet).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+  Object.keys(sets).forEach(k => {
+    filterUIState.options[k] = Array.from(sets[k]).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+  });
 
-  const searchFam = document.getElementById('search-family');
+  SIMPLE_FILTER_GROUPS.forEach(g => {
+    const searchEl = document.getElementById(g.searchId);
+    const toggleEl = document.getElementById(g.toggleId);
+    if (searchEl) {
+      searchEl.addEventListener('input', e => {
+        filterUIState.search[g.key] = e.target.value.trim().toLowerCase();
+        renderSimpleFilterGroup(g);
+      });
+    }
+    if (toggleEl) {
+      toggleEl.addEventListener('click', () => {
+        filterUIState.showAll[g.key] = !filterUIState.showAll[g.key];
+        renderSimpleFilterGroup(g);
+      });
+    }
+    renderSimpleFilterGroup(g);
+  });
+
   const searchNotes = document.getElementById('search-notes');
-  const toggleFam = document.getElementById('toggle-familias');
   const toggleNotes = document.getElementById('toggle-notas');
-
-  if (searchFam) {
-    searchFam.addEventListener('input', e => {
-      filterUIState.familySearch = e.target.value.trim().toLowerCase();
-      renderFamilyFilter();
-    });
-  }
   if (searchNotes) {
     searchNotes.addEventListener('input', e => {
-      filterUIState.notesSearch = e.target.value.trim().toLowerCase();
+      filterUIState.search.notas = e.target.value.trim().toLowerCase();
       renderNotesFilter();
-    });
-  }
-  if (toggleFam) {
-    toggleFam.addEventListener('click', () => {
-      filterUIState.showAllFamilies = !filterUIState.showAllFamilies;
-      renderFamilyFilter();
     });
   }
   if (toggleNotes) {
     toggleNotes.addEventListener('click', () => {
-      filterUIState.showAllNotes = !filterUIState.showAllNotes;
+      filterUIState.showAll.notas = !filterUIState.showAll.notas;
       renderNotesFilter();
     });
   }
-
-  renderFamilyFilter();
   renderNotesFilter();
 }
 
-function renderFamilyFilter() {
-  const container = document.getElementById('filter-familias');
-  const toggleBtn = document.getElementById('toggle-familias');
+function renderSimpleFilterGroup(group) {
+  const container = document.getElementById(group.containerId);
+  const toggleBtn = document.getElementById(group.toggleId);
   if (!container) return;
 
-  const q = filterUIState.familySearch;
-  const matching = filterUIState.allFamilies.filter(f => !q || f.toLowerCase().includes(q));
-  const shouldTruncate = !q && !filterUIState.showAllFamilies && matching.length > 8;
+  const q = filterUIState.search[group.key];
+  const allOpts = filterUIState.options[group.key] || [];
+  const matching = allOpts.filter(v => !q || v.toLowerCase().includes(q));
+  const shouldTruncate = !q && !filterUIState.showAll[group.key] && matching.length > 8;
   const visible = shouldTruncate ? matching.slice(0, 8) : matching;
 
   if (visible.length === 0) {
     container.innerHTML = '<p class="text-[10px] opacity-50">Sin coincidencias</p>';
   } else {
-    container.innerHTML = visible.map(f => {
-      const checked = activeFilters.familias.includes(f) ? 'checked' : '';
+    container.innerHTML = visible.map(val => {
+      const checked = activeFilters[group.key].includes(val) ? 'checked' : '';
       return `
         <label class="flex items-center gap-2 cursor-pointer transition-colors hover:opacity-70">
-          <input type="checkbox" value="${escHtml(f)}" ${checked} class="filter-cb accent-bf-black" data-type="familias">
-          <span>${escHtml(f)}</span>
+          <input type="checkbox" value="${escHtml(val)}" ${checked} class="filter-cb accent-bf-black" data-type="${group.key}">
+          <span>${escHtml(val)}</span>
         </label>
       `;
     }).join('');
@@ -423,7 +439,7 @@ function renderFamilyFilter() {
   if (toggleBtn) {
     if (!q && matching.length > 8) {
       toggleBtn.classList.remove('hidden');
-      toggleBtn.textContent = filterUIState.showAllFamilies ? 'Ver menos' : `Ver más (${matching.length - 8})`;
+      toggleBtn.textContent = filterUIState.showAll[group.key] ? 'Ver menos' : `Ver más (${matching.length - 8})`;
     } else {
       toggleBtn.classList.add('hidden');
     }
@@ -437,11 +453,10 @@ function renderNotesFilter() {
   const toggleBtn = document.getElementById('toggle-notas');
   if (!container) return;
 
-  const q = filterUIState.notesSearch;
-  const matching = filterUIState.allNotes.filter(n => !q || n.toLowerCase().includes(q));
-  const shouldTruncate = !q && !filterUIState.showAllNotes && matching.length > 8;
+  const q = filterUIState.search.notas;
+  const matching = (filterUIState.options.notas || []).filter(n => !q || n.toLowerCase().includes(q));
+  const shouldTruncate = !q && !filterUIState.showAll.notas && matching.length > 8;
 
-  // Group alphabetically inside each olfactory note category
   const groupOrder = ['Cítricas', 'Florales', 'Amaderadas', 'Orientales', 'Frutales', 'Aromáticas', 'Otras'];
   const grouped = new Map();
   groupOrder.forEach(g => grouped.set(g, []));
@@ -449,7 +464,6 @@ function renderNotesFilter() {
     grouped.get(getNoteCategory(n)).push(n);
   });
 
-  // Flatten up to 8 items when truncated, keeping group structure
   let remaining = shouldTruncate ? 8 : Infinity;
   let html = '';
 
@@ -484,7 +498,7 @@ function renderNotesFilter() {
   if (toggleBtn) {
     if (!q && matching.length > 8) {
       toggleBtn.classList.remove('hidden');
-      toggleBtn.textContent = filterUIState.showAllNotes ? 'Ver menos' : `Ver más (${matching.length - 8})`;
+      toggleBtn.textContent = filterUIState.showAll.notas ? 'Ver menos' : `Ver más (${matching.length - 8})`;
     } else {
       toggleBtn.classList.add('hidden');
     }
@@ -515,7 +529,9 @@ function renderActiveFilterChips() {
 
   const chips = [];
   if (activeFilters.search) chips.push({ key: 'search', value: activeFilters.search, label: `Búsqueda: "${activeFilters.search}"` });
-  activeFilters.familias.forEach(f => chips.push({ key: 'familias', value: f, label: `Perfil: ${f}` }));
+  SIMPLE_FILTER_GROUPS.forEach(g => {
+    activeFilters[g.key].forEach(val => chips.push({ key: g.key, value: val, label: `${g.label}: ${val}` }));
+  });
   activeFilters.notas.forEach(n => chips.push({ key: 'notas', value: n, label: `Nota: ${n}` }));
 
   if (chips.length === 0) {
@@ -544,8 +560,9 @@ function renderActiveFilterChips() {
         if (sM) sM.value = '';
       } else {
         activeFilters[key] = activeFilters[key].filter(v => v !== val);
-        if (key === 'familias') renderFamilyFilter();
-        if (key === 'notas') renderNotesFilter();
+        const group = SIMPLE_FILTER_GROUPS.find(g => g.key === key);
+        if (group) renderSimpleFilterGroup(group);
+        else if (key === 'notas') renderNotesFilter();
       }
       applyFiltersAndRender();
     });
@@ -556,7 +573,9 @@ function applyFiltersAndRender() {
   filteredProducts = allProducts.filter(p => {
     if (!p.is_visible) return false;
     if (activeFilters.search && !matchesSearchQuery(p, activeFilters.search)) return false;
-    if (activeFilters.familias.length > 0 && !activeFilters.familias.includes(p.family)) return false;
+    for (const g of SIMPLE_FILTER_GROUPS) {
+      if (activeFilters[g.key].length > 0 && !activeFilters[g.key].includes(p[g.field])) return false;
+    }
     if (activeFilters.notas.length > 0) {
       const pNotes = p.notes || [];
       if (!pNotes.some(n => activeFilters.notas.includes(n))) return false;

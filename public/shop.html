@@ -117,7 +117,15 @@
       <h3 class="hidden md:block font-display tracking-[0.2em] font-bold text-sm mb-6 uppercase border-b border-gray-200 pb-2">Filtrar Catálogo</h3>
 
       <div class="flex-1 overflow-y-auto md:pr-1 pb-8 space-y-6">
-        <!-- Grupo 1: Perfil Olfativo (family) -->
+        <!-- Grupo 1: Categoría / Género (category) -->
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Categoría / Género</p>
+          <input type="search" id="search-category" placeholder="Buscar categoría..." aria-label="Buscar categoría o género" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
+          <div id="filter-categorias" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
+          <button type="button" id="toggle-categorias" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
+        </div>
+
+        <!-- Grupo 2: Perfil Olfativo (family) -->
         <div>
           <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Perfil Olfativo</p>
           <input type="search" id="search-family" placeholder="Buscar perfil..." aria-label="Buscar perfil olfativo" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
@@ -125,7 +133,31 @@
           <button type="button" id="toggle-familias" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
         </div>
 
-        <!-- Grupo 2: Notas Olfativas (notes) -->
+        <!-- Grupo 3: Tamaño (size) -->
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Tamaño</p>
+          <input type="search" id="search-size" placeholder="Buscar tamaño..." aria-label="Buscar tamaño" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
+          <div id="filter-tamanos" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
+          <button type="button" id="toggle-tamanos" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
+        </div>
+
+        <!-- Grupo 4: Ocasión (occasion) -->
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Ocasión</p>
+          <input type="search" id="search-occasion" placeholder="Buscar ocasión..." aria-label="Buscar ocasión" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
+          <div id="filter-ocasiones" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
+          <button type="button" id="toggle-ocasiones" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
+        </div>
+
+        <!-- Grupo 5: Intensidad (intensity) -->
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Intensidad</p>
+          <input type="search" id="search-intensity" placeholder="Buscar intensidad..." aria-label="Buscar intensidad" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
+          <div id="filter-intensidad" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
+          <button type="button" id="toggle-intensidad" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
+        </div>
+
+        <!-- Grupo 6: Notas Olfativas (notes) -->
         <div>
           <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Notas Olfativas</p>
           <input type="search" id="search-notes" placeholder="Buscar nota..." aria-label="Buscar nota olfativa" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
