@@ -779,9 +779,10 @@ window.openLightbox = function (product) {
           <h2 class="font-display text-2xl md:text-4xl tracking-widest uppercase mt-1 leading-tight">${escHtml(product.name)}</h2>
 
           <div class="mt-3 flex items-baseline gap-3">
-            <span class="text-2xl font-light tracking-widest text-bf-red">${formatCOP(product.price)}</span>
+            <span id="lb-unit-price" class="text-2xl font-light tracking-widest text-bf-red">${formatCOP(product.price)}</span>
             ${hasCompare ? `<span class="text-sm text-gray-400 line-through">${formatCOP(product.compare_at_price)}</span>` : ''}
           </div>
+          <p class="text-[11px] uppercase tracking-widest opacity-60 mt-1">Subtotal: <span id="lb-subtotal" class="font-semibold text-bf-black">${formatCOP(product.price)}</span></p>
 
           ${product.description ? `<p class="text-xs md:text-sm leading-relaxed opacity-80 mt-4">${escHtml(product.description)}</p>` : ''}
 
@@ -851,8 +852,8 @@ window.openLightbox = function (product) {
                 <span id="lb-qty-val" class="w-10 text-center text-xs font-semibold">1</span>
                 <button type="button" id="lb-qty-plus" aria-label="Aumentar cantidad" class="w-10 h-12 text-base hover:bg-gray-100 transition-colors">+</button>
               </div>
-              <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-4 text-xs tracking-[0.2em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
-                Agregar al carrito
+              <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-4 px-3 text-xs tracking-[0.15em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
+                Agregar 1 · ${formatCOP(product.price)} c/u
               </button>
             </div>
           `}
@@ -872,16 +873,28 @@ window.openLightbox = function (product) {
 
   let lbQty = 1;
   const qtyEl = document.getElementById('lb-qty-val');
+  const unitPriceEl = document.getElementById('lb-unit-price');
+  const subtotalEl = document.getElementById('lb-subtotal');
   const minusBtn = document.getElementById('lb-qty-minus');
   const plusBtn = document.getElementById('lb-qty-plus');
   const addBtn = document.getElementById('lb-add-cart');
 
-  if (minusBtn && qtyEl) minusBtn.addEventListener('click', () => { if (lbQty > 1) { lbQty--; qtyEl.textContent = lbQty; } });
-  if (plusBtn && qtyEl) plusBtn.addEventListener('click', () => { if (lbQty < 99) { lbQty++; qtyEl.textContent = lbQty; } });
+  const updateLightboxPricing = () => {
+    const unitPrice = getEffectiveUnitPrice(product, lbQty);
+    const subtotal = unitPrice * lbQty;
+    if (qtyEl) qtyEl.textContent = lbQty;
+    if (unitPriceEl) unitPriceEl.textContent = formatCOP(unitPrice);
+    if (subtotalEl) subtotalEl.textContent = formatCOP(subtotal);
+    if (addBtn) addBtn.textContent = `Agregar ${lbQty} · ${formatCOP(unitPrice)} c/u`;
+  };
+
+  if (minusBtn) minusBtn.addEventListener('click', () => { if (lbQty > 1) { lbQty--; updateLightboxPricing(); } });
+  if (plusBtn) plusBtn.addEventListener('click', () => { if (lbQty < 99) { lbQty++; updateLightboxPricing(); } });
   if (addBtn) addBtn.addEventListener('click', () => {
     window.addToCart(product, lbQty);
     window.closeLightbox();
   });
+  updateLightboxPricing();
 
   modal.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
@@ -952,16 +965,30 @@ function saveCart() {
 }
 
 function updateCartUI() {
-  const countEl = document.getElementById('cart-count');
+  const cartToggleBtn = document.getElementById('cart-toggle');
   const itemsContainer = document.getElementById('cart-items');
   const totalEl = document.getElementById('cart-total');
   const savingsRow = document.getElementById('cart-savings-row');
   const savingsEl = document.getElementById('cart-savings');
-  if (!countEl || !itemsContainer || !totalEl) return;
 
   let count = 0;
   let regularTotal = 0;
   let finalTotal = 0;
+
+  cart.forEach(item => {
+    const qty = Math.max(1, Number(item.quantity) || 1);
+    const unitPrice = getEffectiveUnitPrice(item, qty);
+    count += qty;
+    regularTotal += (Number(item.price) || 0) * qty;
+    finalTotal += unitPrice * qty;
+  });
+
+  if (cartToggleBtn) {
+    cartToggleBtn.textContent = count > 0 ? `Carrito · ${count} · ${formatCOP(finalTotal)}` : 'Carrito';
+  }
+
+  if (!itemsContainer || !totalEl) return;
+
   itemsContainer.innerHTML = '';
 
   if (cart.length === 0) {
@@ -976,10 +1003,6 @@ function updateCartUI() {
       const qty = Math.max(1, Number(item.quantity) || 1);
       const unitPrice = getEffectiveUnitPrice(item, qty);
       const lineSubtotal = unitPrice * qty;
-
-      count += qty;
-      regularTotal += (Number(item.price) || 0) * qty;
-      finalTotal += lineSubtotal;
 
       const el = document.createElement('div');
       el.className = 'flex gap-4 items-center border-b border-gray-100 pb-4 fade-in';
@@ -1028,7 +1051,6 @@ function updateCartUI() {
     }
   }
 
-  countEl.textContent = count;
   totalEl.textContent = formatCOP(finalTotal);
 }
 
