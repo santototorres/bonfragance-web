@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/logos/Bon Fragance favicon oscuro.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Styleguide — Bon Fragance Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bf-white': '#FFFFFF',
+            'bf-black': '#000000',
+            'bf-vapor': '#F9F9F9',
+            'bf-gold': '#C5A04E',
+            'bf-gold-light': '#D4B86A',
+            'bf-red': '#8B1A1A',
+            'bf-red-light': '#A62626'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Syne', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer base { html { scroll-behavior: smooth; } }
+    @layer utilities {
+      .custom-range::-webkit-slider-thumb {
+        pointer-events: auto;
+        appearance: none;
+        @apply w-5 h-5 bg-white border border-gray-300 rounded-full shadow-sm cursor-pointer relative z-30 transition-shadow hover:shadow-md;
+      }
+      .custom-range::-moz-range-thumb {
+        pointer-events: auto;
+        @apply w-5 h-5 bg-white border border-gray-300 rounded-full shadow-sm cursor-pointer relative z-30 transition-shadow hover:shadow-md;
+      }
+    }
+  </style>
+</head>
+<body class="bg-bf-white text-bf-black font-sans antialiased">
+
+  <!-- Header fijo de referencia -->
+  <header class="fixed top-0 left-0 w-full z-40 bg-bf-white/95 backdrop-blur-md py-5 px-4 md:px-12 flex justify-between items-center border-b border-gray-100">
+    <div class="w-1/3">
+      <a href="/" class="text-xs md:text-sm tracking-widest hover:opacity-70 transition-opacity uppercase font-medium">← Volver a Inicio</a>
+    </div>
+    <div class="w-1/3 flex justify-center">
+      <img src="/logos/Bon Fragance horizontal oscuro.png" alt="Bon Fragance" class="h-[44px] md:h-[64px] object-contain" />
+    </div>
+    <div class="w-1/3 flex justify-end">
+      <span class="text-[10px] tracking-widest uppercase font-semibold opacity-50">Styleguide Interno</span>
+    </div>
+  </header>
+
+  <main class="max-w-[1400px] mx-auto pt-32 pb-24 px-4 md:px-12 space-y-20">
+
+    <!-- Intro -->
+    <section class="border-b border-gray-100 pb-10">
+      <p class="text-[10px] uppercase tracking-[0.2em] font-semibold opacity-50 mb-3">Documentación Visual</p>
+      <h1 class="font-display text-4xl md:text-5xl tracking-widest uppercase mb-4">Design System</h1>
+      <p class="text-xs md:text-sm tracking-wide opacity-70 max-w-2xl leading-relaxed">
+        Catálogo interno de tokens, tipografías, botones, formularios, tarjetas y estados reales extraídos de la identidad visual actual de Bon Fragance.
+      </p>
+      <nav class="flex flex-wrap gap-6 mt-8 text-[11px] uppercase tracking-widest font-semibold">
+        <a href="#colores" class="border-b border-bf-black pb-1 hover:opacity-50">Colores</a>
+        <a href="#tipografia" class="border-b border-bf-black pb-1 hover:opacity-50">Tipografía</a>
+        <a href="#botones" class="border-b border-bf-black pb-1 hover:opacity-50">Botones</a>
+        <a href="#formularios" class="border-b border-bf-black pb-1 hover:opacity-50">Formularios</a>
+        <a href="#tarjetas" class="border-b border-bf-black pb-1 hover:opacity-50">Tarjetas</a>
+        <a href="#alertas" class="border-b border-bf-black pb-1 hover:opacity-50">Alertas y Badges</a>
+      </nav>
+    </section>
+
+    <!-- 1. Colores -->
+    <section id="colores" class="space-y-8">
+      <h2 class="font-display text-sm md:text-base tracking-[0.4em] uppercase border-b border-gray-200 pb-3">01. Paleta de Colores</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-white border-b border-gray-100"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-white</p>
+            <p class="text-[10px] opacity-50 font-mono">#FFFFFF</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-vapor border-b border-gray-100"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-vapor</p>
+            <p class="text-[10px] opacity-50 font-mono">#F9F9F9</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-black"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-black</p>
+            <p class="text-[10px] opacity-50 font-mono">#000000</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-red"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-red</p>
+            <p class="text-[10px] opacity-50 font-mono">#8B1A1A</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-red-light"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-red-light</p>
+            <p class="text-[10px] opacity-50 font-mono">#A62626</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-gold"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-gold</p>
+            <p class="text-[10px] opacity-50 font-mono">#C5A04E</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-bf-gold-light"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">bf-gold-light</p>
+            <p class="text-[10px] opacity-50 font-mono">#D4B86A</p>
+          </div>
+        </div>
+        <div class="border border-gray-200">
+          <div class="h-20 bg-[#0B1A3B]"></div>
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest">Quiz Navy</p>
+            <p class="text-[10px] opacity-50 font-mono">#0B1A3B</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tipografía -->
+    <section id="tipografia" class="space-y-8">
+      <h2 class="font-display text-sm md:text-base tracking-[0.4em] uppercase border-b border-gray-200 pb-3">02. Tipografía y Jerarquía</h2>
+      <div class="space-y-6 bg-bf-vapor p-8 border border-gray-100">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest opacity-50 block mb-1">Display Hero — Syne 700 (`text-4xl md:text-7xl tracking-[0.2em]`)</span>
+          <p class="font-display text-4xl md:text-6xl font-bold tracking-[0.2em] uppercase leading-tight">La Esencia del Lujo</p>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-widest opacity-50 block mb-1">H1 Catálogo / Producto — Syne 400/700 (`text-4xl tracking-widest`)</span>
+          <p class="font-display text-4xl tracking-widest uppercase">Sauvage Elixir</p>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-widest opacity-50 block mb-1">H2 Sección — Syne (`text-sm md:text-base tracking-[0.4em]`)</span>
+          <p class="font-display text-base tracking-[0.4em] uppercase">Nuestras Casas</p>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-widest opacity-50 block mb-1">Precio Detalle — Inter Light (`text-xl lg:text-2xl font-light text-bf-red`)</span>
+          <p class="font-sans text-2xl font-light tracking-widest text-bf-red">$150.000</p>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-widest opacity-50 block mb-1">Cuerpo — Inter 300/400 (`text-xs md:text-sm tracking-wide leading-relaxed`)</span>
+          <p class="font-sans text-sm tracking-wide leading-relaxed max-w-xl opacity-80">
+            Cada persona tiene un aura olfativa única. Disfruta de una experiencia personalizada diseñada para conectar tus instintos, momentos y vibra con la fragancia perfecta para ti.
+          </p>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-widest opacity-50 block mb-1">Micro-label — Inter SemiBold (`text-[10px] uppercase tracking-widest`)</span>
+          <p class="text-[10px] uppercase tracking-widest font-semibold opacity-60">Composición Olfativa · 100 ml · EDP</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Botones -->
+    <section id="botones" class="space-y-8">
+      <h2 class="font-display text-sm md:text-base tracking-[0.4em] uppercase border-b border-gray-200 pb-3">03. Botones y Estados</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="p-8 border border-gray-100 space-y-6">
+          <p class="text-[10px] uppercase tracking-widest opacity-50 font-semibold">Sobre Fondo Claro</p>
+          <div class="flex flex-wrap gap-4 items-center">
+            <button class="px-8 py-4 bg-bf-red text-bf-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
+              Añadir al Carrito
+            </button>
+            <button class="px-8 py-4 bg-bf-black text-bf-white text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
+              Finalizar Pedido
+            </button>
+            <button disabled class="px-8 py-4 bg-bf-black text-bf-white text-xs tracking-widest uppercase font-semibold opacity-40 cursor-not-allowed">
+              Procesando...
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-6 items-center pt-2">
+            <a href="#botones" class="text-xs tracking-widest font-semibold uppercase border-b border-bf-black pb-1 hover:opacity-50 transition-opacity">Ver catálogo completo</a>
+            <button class="text-[10px] font-semibold tracking-widest uppercase underline opacity-60 hover:opacity-100 transition-opacity">Limpiar Todos los Filtros</button>
+          </div>
+        </div>
+
+        <div class="p-8 bg-[#0B1A3B] text-bf-white space-y-6">
+          <p class="text-[10px] uppercase tracking-widest opacity-60 font-semibold">Sobre Fondo Oscuro (Hero / Quiz)</p>
+          <div class="flex flex-wrap gap-4 items-center">
+            <a href="#botones" class="group relative px-8 py-4 border border-bf-white overflow-hidden transition-all duration-300 inline-block">
+              <span class="absolute inset-0 bg-bf-white translate-y-full transition-transform duration-300 ease-in-out group-hover:translate-y-0"></span>
+              <span class="relative z-10 text-bf-white group-hover:text-bf-black tracking-widest text-xs font-semibold uppercase transition-colors duration-300">Explorar Catálogo</span>
+            </a>
+            <a href="#botones" class="group relative px-8 py-4 border border-bf-gold overflow-hidden transition-all duration-300 inline-block">
+              <span class="absolute inset-0 bg-bf-gold translate-y-full transition-transform duration-300 ease-in-out group-hover:translate-y-0"></span>
+              <span class="relative z-10 text-bf-white group-hover:text-bf-black tracking-widest text-xs font-semibold uppercase transition-colors duration-300">Descubre tu Fragancia</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Formularios -->
+    <section id="formularios" class="space-y-8">
+      <h2 class="font-display text-sm md:text-base tracking-[0.4em] uppercase border-b border-gray-200 pb-3">04. Formularios y Controles</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <!-- Checkout / Auth style -->
+        <div class="p-8 border border-gray-100 space-y-6">
+          <p class="text-[10px] uppercase tracking-widest opacity-50 font-semibold">Inputs Tienda (Checkout / Auth)</p>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.1em] font-bold opacity-50 mb-1">Nombre y Apellido</label>
+            <input type="text" class="w-full border-b border-gray-300 py-2 outline-none focus:border-black text-sm bg-transparent" placeholder="Ej. Camila Giraldo" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.1em] font-bold opacity-50 mb-1">Género (Select Filtro)</label>
+            <select class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
+              <option>Todos los Géneros</option>
+              <option>Hombres</option>
+              <option>Mujeres</option>
+              <option>Unisex</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-2 text-[11px] tracking-wider">
+            <label class="flex items-center gap-2 cursor-pointer hover:opacity-70">
+              <input type="checkbox" checked class="accent-bf-black" /> <span>Oriental / Dulce</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer hover:opacity-70">
+              <input type="checkbox" class="accent-bf-black" /> <span>Amaderado</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Admin & Range style -->
+        <div class="p-8 border border-gray-100 space-y-6">
+          <p class="text-[10px] uppercase tracking-widest opacity-50 font-semibold">Inputs Admin y Rango de Precio</p>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Nombre Corto (Admin)</label>
+            <input type="text" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm" value="Sauvage Elixir" />
+          </div>
+          <div>
+            <p class="text-[10px] font-semibold tracking-widest uppercase mb-4 opacity-70">Rango de Precios</p>
+            <div class="relative w-full h-1 bg-gray-200 rounded-full mb-5">
+              <div class="absolute h-full bg-bf-black rounded-full top-0" style="left:15%; right:25%;"></div>
+              <input type="range" min="0" max="2500000" value="350000" class="absolute w-full -top-1.5 h-4 appearance-none bg-transparent z-20 pointer-events-none custom-range">
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs tracking-wider">
+              <div class="border border-gray-200 rounded px-2 py-1.5 w-full text-center">
+                <span class="text-[9px] text-gray-500 block mb-0.5 uppercase">Mínimo</span>
+                <span class="font-semibold">$0</span>
+              </div>
+              <div class="border border-gray-200 rounded px-2 py-1.5 w-full text-center">
+                <span class="text-[9px] text-gray-500 block mb-0.5 uppercase">Máximo</span>
+                <span class="font-semibold">$2.500.000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Tarjetas de Producto y Chips -->
+    <section id="tarjetas" class="space-y-8">
+      <h2 class="font-display text-sm md:text-base tracking-[0.4em] uppercase border-b border-gray-200 pb-3">05. Tarjetas de Producto y Notas</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 items-start">
+        <!-- Product Card -->
+        <div class="group flex flex-col items-center text-center cursor-pointer max-w-xs">
+          <div class="block relative w-full aspect-square overflow-hidden mb-6 bg-bf-vapor flex items-center justify-center p-6">
+            <img src="/logos/Bon Fragance cuadrado oscuro.png" alt="Producto ejemplo" class="w-3/4 h-3/4 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out" />
+            <div class="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 w-full z-20">
+              <button class="w-full bg-bf-red text-bf-white text-xs tracking-widest py-3 uppercase font-medium hover:bg-bf-red-light">Añadir al Carrito</button>
+            </div>
+          </div>
+          <div class="w-full">
+            <h3 class="font-display tracking-[0.1em] text-sm uppercase px-2 truncate">Dior</h3>
+            <p class="font-sans text-xs opacity-60 tracking-widest mt-1 mb-2 px-2 uppercase">Sauvage Elixir - 100 ml</p>
+            <p class="font-sans text-xs font-semibold tracking-widest px-2 text-bf-red">$150.000</p>
+          </div>
+        </div>
+
+        <!-- Cart Item Preview -->
+        <div class="border border-gray-100 p-6 space-y-4">
+          <p class="text-[10px] uppercase tracking-widest opacity-50 font-semibold">Ítem en Carrito</p>
+          <div class="flex gap-4 items-center">
+            <div class="w-20 h-20 bg-bf-vapor flex-shrink-0 flex items-center justify-center p-2">
+              <img src="/logos/Bon Fragance cuadrado oscuro.png" alt="Miniatura" class="w-full h-full object-contain mix-blend-multiply" />
+            </div>
+            <div class="flex-1 flex flex-col">
+              <h4 class="font-display text-xs uppercase tracking-widest">Dior</h4>
+              <p class="text-[10px] opacity-60 tracking-wider mb-2 uppercase">Sauvage (100 ml) - x1</p>
+              <p class="text-xs font-semibold tracking-widest">$150.000</p>
+            </div>
+            <button class="text-gray-400 hover:text-bf-black transition-colors p-2" aria-label="Eliminar producto">&times;</button>
+          </div>
+        </div>
+
+        <!-- Notes Chips -->
+        <div class="border border-gray-100 p-6 space-y-4">
+          <p class="text-[10px] uppercase tracking-widest opacity-50 font-semibold">Chips de Notas Olfativas</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="bg-bf-vapor border border-gray-100 px-4 py-2 text-[9px] font-semibold uppercase tracking-widest rounded-sm text-gray-600">Bergamota</span>
+            <span class="bg-bf-vapor border border-gray-100 px-4 py-2 text-[9px] font-semibold uppercase tracking-widest rounded-sm text-gray-600">Cedro</span>
+            <span class="bg-bf-vapor border border-gray-100 px-4 py-2 text-[9px] font-semibold uppercase tracking-widest rounded-sm text-gray-600">Ámbar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Alertas y Badges -->
+    <section id="alertas" class="space-y-8">
+      <h2 class="font-display text-sm md:text-base tracking-[0.4em] uppercase border-b border-gray-200 pb-3">06. Alertas, Estados y Badges</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 border border-gray-100 space-y-4">
+          <p class="text-[10px] uppercase tracking-widest opacity-50 font-semibold">Estados Semánticos</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-full font-bold uppercase">NUEVA</span>
+            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-sm">3 / 3 Notas</span>
+            <span class="text-red-500 text-xs font-medium">Token inválido.</span>
+          </div>
+        </div>
+        <div class="p-6 bg-[#0B1A3B] text-bf-white space-y-4">
+          <p class="text-[10px] uppercase tracking-widest opacity-60 font-semibold">Badges y Errores en Quiz</p>
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-block border border-white/30 px-4 py-1 text-[10px] tracking-[0.2em] uppercase text-white/80 rounded-full">Amaderado Nocturno</span>
+            <span class="text-[#f87171] text-[11px] tracking-wider">Por favor ingresa un teléfono válido.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

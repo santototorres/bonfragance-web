@@ -22,9 +22,10 @@ router.post('/', async (req, res) => {
       if (!item.name || !item.price || !item.quantity) continue;
       const qty = Math.max(1, Math.min(99, parseInt(item.quantity) || 1));
       const price = parseInt(item.price) || 0;
-      
-      msg += `- ${String(item.name).substring(0, 100)} (${String(item.brand || '').substring(0, 50)}) ${String(item.size || '').substring(0, 20)} x${qty}\n`;
-      total += price * qty;
+      const lineTotal = price * qty;
+
+      msg += `- ${String(item.name).substring(0, 100)} (${String(item.brand || '').substring(0, 50)}) ${String(item.size || '').substring(0, 20)} x${qty} ($${price.toLocaleString('es-CO')} c/u = $${lineTotal.toLocaleString('es-CO')})\n`;
+      total += lineTotal;
     }
 
     msg += `\nTotal: $${total.toLocaleString('es-CO')}`;

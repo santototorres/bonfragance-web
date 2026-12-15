@@ -4,14 +4,30 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/logos/Bon Fragance favicon oscuro.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bon Fragance | Tienda</title>
+  <title>Bon Fragance | Catálogo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      theme: { extend: { colors: { 'bf-white': '#FFFFFF', 'bf-black': '#000000', 'bf-vapor': '#F9F9F9', 'bf-gold': '#C5A04E', 'bf-gold-light': '#D4B86A', 'bf-red': '#8B1A1A', 'bf-red-light': '#A62626' }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Syne', 'sans-serif'] } } }
+      theme: {
+        extend: {
+          colors: {
+            'bf-white': '#FFFFFF',
+            'bf-black': '#000000',
+            'bf-vapor': '#F9F9F9',
+            'bf-gold': '#C5A04E',
+            'bf-gold-light': '#D4B86A',
+            'bf-red': '#8B1A1A',
+            'bf-red-light': '#A62626'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Syne', 'sans-serif']
+          }
+        }
+      }
     }
   </script>
   <style type="text/tailwindcss">
@@ -19,226 +35,216 @@
     @layer utilities {
       .header-solid { @apply text-bf-black; }
       .header-solid .header-bg { @apply opacity-100; }
-      
-      .custom-range::-webkit-slider-thumb {
-        pointer-events: auto;
-        appearance: none;
-        @apply w-5 h-5 bg-white border border-gray-300 rounded-full shadow-sm cursor-pointer relative z-30 transition-shadow hover:shadow-md;
-      }
-      .custom-range::-moz-range-thumb {
-        pointer-events: auto;
-        @apply w-5 h-5 bg-white border border-gray-300 rounded-full shadow-sm cursor-pointer relative z-30 transition-shadow hover:shadow-md;
-      }
+      .fade-in { animation: fadeIn 0.35s ease-in-out; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     }
-    
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: #000; border-radius: 4px; }
-    
-    select { cursor: pointer; }
   </style>
 </head>
 <body class="bg-bf-white text-bf-black font-sans antialiased overflow-x-hidden">
-  
-  <header id="main-header" class="fixed top-0 left-0 w-full z-40 transition-colors duration-500 header-solid bg-bf-white/95 backdrop-blur-md py-6 px-4 md:px-12 flex justify-between items-center border-b border-gray-100">
-    <div class="relative z-10 w-1/3">
-      <a href="/" class="text-xs md:text-sm tracking-widest hover:opacity-70 transition-opacity uppercase font-medium">Volver a Inicio</a>
+
+  <!-- Header con logo, buscador y carrito -->
+  <header id="main-header" class="fixed top-0 left-0 w-full z-40 transition-colors duration-300 header-solid bg-bf-white/95 backdrop-blur-md py-4 px-4 md:px-12 border-b border-gray-100">
+    <div class="header-bg absolute inset-0 bg-bf-white/95 backdrop-blur-md opacity-100 border-b border-gray-100"></div>
+    <div class="relative z-10 max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 md:w-1/3">
+        <a href="/">
+          <img src="/logos/Bon Fragance horizontal oscuro.png" alt="Bon Fragance" id="logo-img" class="h-[44px] md:h-[64px] object-contain transition-all duration-300 drop-shadow-sm" />
+        </a>
+      </div>
+
+      <div class="hidden md:flex items-center md:w-1/3">
+        <div class="relative w-full">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Buscar perfume, marca o nota..."
+            aria-label="Buscar perfume, marca o nota"
+            class="w-full border-b border-gray-300 bg-transparent py-2 pl-2 pr-8 text-xs tracking-wider outline-none focus:border-bf-black placeholder:text-gray-400"
+          />
+          <svg class="w-4 h-4 absolute right-2 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-5 md:w-1/3">
+        <a href="/" class="hidden sm:inline-block text-xs tracking-widest uppercase font-medium hover:opacity-70 transition-opacity">Inicio</a>
+        <button id="cart-toggle" class="text-xs md:text-sm tracking-widest hover:opacity-70 transition-opacity uppercase font-medium flex items-center gap-2">
+          Carrito (<span id="cart-count">0</span>)
+        </button>
+      </div>
     </div>
-    <div class="relative z-10 w-1/3 flex justify-center">
-      <img src="/logos/Bon Fragance horizontal oscuro.png" alt="Bon Fragance" id="logo-img" class="h-[50px] md:h-[80px] lg:h-[100px] object-contain transition-all duration-500 drop-shadow-sm" />
-    </div>
-    <div class="relative z-10 w-1/3 flex justify-end">
-      <button id="cart-toggle" class="text-xs md:text-sm tracking-widest hover:opacity-70 transition-opacity uppercase font-medium flex items-center gap-2">
-        Carrito (<span id="cart-count">0</span>)
-      </button>
+
+    <!-- Buscador móvil en header -->
+    <div class="relative z-10 md:hidden mt-3">
+      <input
+        type="search"
+        id="search-input-mobile"
+        placeholder="Buscar perfume, marca o nota..."
+        aria-label="Buscar perfume, marca o nota"
+        class="w-full border-b border-gray-300 bg-transparent py-1.5 px-2 text-xs tracking-wider outline-none focus:border-bf-black placeholder:text-gray-400"
+      />
     </div>
   </header>
 
-  <main class="w-full min-h-screen pt-36 pb-24 px-4 md:px-12 flex flex-col md:flex-row gap-12" id="scroll-container">
-    
-    <!-- Mobile Filter Toggle Button -->
-    <div class="md:hidden w-full flex items-center justify-between mb-2">
-      <h1 class="font-display text-4xl tracking-widest">Catálogo</h1>
-      <button id="filter-toggle" class="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest border border-gray-200 px-4 py-2 hover:bg-gray-100 transition-colors rounded-sm">
+  <main class="w-full max-w-[1400px] mx-auto pt-36 md:pt-32 pb-20 px-4 md:px-12 flex flex-col md:flex-row gap-10">
+
+    <!-- Cabecera móvil filtros -->
+    <div class="md:hidden w-full flex items-center justify-between border-b border-gray-100 pb-4">
+      <div>
+        <h1 class="font-display text-3xl tracking-widest uppercase">Catálogo</h1>
+        <p class="text-[10px] tracking-widest uppercase opacity-60 mt-1"><span id="mobile-header-count">0</span> fragancias</p>
+      </div>
+      <button id="filter-toggle" class="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest border border-gray-200 px-4 py-2.5 hover:bg-gray-100 transition-colors rounded-sm">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
         Filtros
       </button>
     </div>
 
-    <!-- Sidebar Filters Drawer (Desktop vs Mobile) -->
-    <aside id="filters-sidebar" class="fixed inset-y-0 left-0 w-[85%] sm:w-[320px] bg-bf-white shadow-2xl transform -translate-x-full transition-transform duration-500 z-50 flex flex-col md:relative md:w-64 md:translate-x-0 md:bg-transparent md:shadow-none md:z-0 overflow-y-auto md:overflow-visible p-8 md:p-0">
-      
-      <div class="md:hidden flex justify-between items-center pb-6 mb-6 border-b border-gray-100">
+    <!-- Sidebar / Drawer de Filtros -->
+    <aside id="filters-sidebar" class="fixed inset-y-0 left-0 w-[85%] sm:w-[320px] bg-bf-white shadow-2xl transform -translate-x-full transition-transform duration-300 z-50 flex flex-col md:relative md:w-64 md:translate-x-0 md:bg-transparent md:shadow-none md:z-0 overflow-y-auto md:overflow-visible p-6 md:p-0 shrink-0">
+      <div class="md:hidden flex justify-between items-center pb-5 mb-5 border-b border-gray-100">
         <h2 class="text-sm tracking-widest uppercase font-semibold">Filtros</h2>
-        <button id="filter-close" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
+        <button id="filter-close" aria-label="Cerrar filtros" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
       </div>
 
       <h3 class="hidden md:block font-display tracking-[0.2em] font-bold text-sm mb-6 uppercase border-b border-gray-200 pb-2">Filtrar Catálogo</h3>
-      
-      <div class="flex-1 overflow-y-auto md:overflow-visible pr-2 md:pr-0 pb-10">
-        <!-- Price -->
-        <div class="mb-6">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-4 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Rango de Precios
-           </h4>
-           <div class="px-1 pb-2">
-              <div class="relative w-full h-1 bg-gray-200 rounded-full mb-6">
-                 <div id="slider-track" class="absolute h-full bg-bf-black rounded-full top-0" style="left:0%; right:0%;"></div>
-                 <input type="range" id="price-slider-min" min="0" max="2500000" step="50000" value="0" class="absolute w-full -top-1.5 h-4 appearance-none bg-transparent z-20 pointer-events-none custom-range">
-                 <input type="range" id="price-slider-max" min="0" max="2500000" step="50000" value="2500000" class="absolute w-full -top-1.5 h-4 appearance-none bg-transparent z-20 pointer-events-none custom-range">
-              </div>
-              <div class="flex items-center justify-between gap-2 text-xs tracking-wider">
-                 <div class="border border-gray-200 rounded px-2 py-1.5 w-full text-center">
-                    <span class="text-[9px] text-gray-500 block mb-0.5 uppercase">Mínimo</span>
-                    <span id="price-label-min" class="font-semibold">$0</span>
-                 </div>
-                 <div class="border border-gray-200 rounded px-2 py-1.5 w-full text-center">
-                    <span class="text-[9px] text-gray-500 block mb-0.5 uppercase">Máximo</span>
-                    <span id="price-label-max" class="font-semibold">$2.500.000</span>
-                 </div>
-              </div>
-           </div>
+
+      <div class="flex-1 overflow-y-auto md:overflow-visible pr-1 md:pr-0 pb-8 space-y-5">
+        <div>
+          <label for="filter-categorias" class="block text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Categoría / Género</label>
+          <select id="filter-categorias" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest cursor-pointer">
+            <option value="">Todas las Categorías</option>
+          </select>
         </div>
 
-        <!-- Gender -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> Género
-           </h4>
-           <select id="filter-categorias" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Todos los Géneros</option>
-           </select>
-        </div>
-        
-        <!-- Brand -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg> Marca
-           </h4>
-           <select id="filter-marca" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Todas las Marcas</option>
-           </select>
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2.5 opacity-70">Perfil Olfativo</p>
+          <div id="filter-familias" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
         </div>
 
-        <!-- Size -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 8V4m0 0h4m-4 0l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg> Tamaño
-           </h4>
-           <select id="filter-tamanos" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Todos los Tamaños</option>
-           </select>
+        <div>
+          <label for="filter-tamanos" class="block text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Tamaño</label>
+          <select id="filter-tamanos" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest cursor-pointer">
+            <option value="">Todos los Tamaños</option>
+          </select>
         </div>
 
-        <!-- Occasion -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Ocasión
-           </h4>
-           <select id="filter-ocasiones" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Todas las Ocasiones</option>
-           </select>
+        <div>
+          <label for="filter-ocasiones" class="block text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Ocasión</label>
+          <select id="filter-ocasiones" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest cursor-pointer">
+            <option value="">Todas las Ocasiones</option>
+          </select>
         </div>
 
-        <!-- Climate -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg> Clima
-           </h4>
-           <select id="filter-clima" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Todos los Climas</option>
-           </select>
-        </div>
-        
-        <!-- Intensity -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Intensidad
-           </h4>
-           <select id="filter-intensidad" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Cualquier Intensidad</option>
-           </select>
+        <div>
+          <label for="filter-intensidad" class="block text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Intensidad</label>
+          <select id="filter-intensidad" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest cursor-pointer">
+            <option value="">Cualquier Intensidad</option>
+          </select>
         </div>
 
-        <!-- Type -->
-        <div class="mb-5">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-2 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg> Tipo
-           </h4>
-           <select id="filter-tipo" class="text-[11px] w-full py-2 border-b border-gray-200 bg-transparent outline-none uppercase tracking-widest">
-             <option value="">Cualquier Tipo</option>
-           </select>
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase mb-1 opacity-70">Notas Olfativas</p>
+          <p class="text-[9px] text-gray-400 mb-2.5 uppercase tracking-wider">Salida, corazón y fondo</p>
+          <div id="filter-notas" class="flex flex-col gap-2 text-[11px] tracking-wider max-h-52 overflow-y-auto pr-2"></div>
         </div>
 
-        <hr class="my-6 border-gray-100" />
-
-        <div class="mb-6">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-3 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg> Familia Olfativa
-           </h4>
-           <div id="filter-familias" class="flex flex-col gap-2.5 text-[11px] tracking-wider"></div>
-        </div>
-
-        <div class="mb-6">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-1 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg> Notas Principales
-           </h4>
-           <p class="text-[9px] text-gray-400 mb-3 uppercase tracking-wider">Múltiples opciones</p>
-           <div id="filter-notas" class="flex flex-col gap-2.5 text-[11px] tracking-wider max-h-48 overflow-y-auto pr-2"></div>
-        </div>
-
-        <div class="mb-6">
-           <h4 class="text-[10px] flex items-center gap-2 font-semibold tracking-widest uppercase mb-3 opacity-70">
-             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg> Popularidad
-           </h4>
-           <div id="filter-popularidad" class="flex flex-col gap-2.5 text-[11px] tracking-wider"></div>
-        </div>
-
-        <button id="reset-filters" class="mt-4 text-[10px] font-semibold tracking-widest uppercase underline opacity-60 hover:opacity-100 transition-opacity w-full text-left">Limpiar Todos los Filtros</button>
+        <button id="reset-filters" class="pt-2 text-[10px] font-semibold tracking-widest uppercase underline opacity-60 hover:opacity-100 transition-opacity w-full text-left">
+          Limpiar filtros
+        </button>
       </div>
-      
-      <!-- Sticky Apply button only for mobile -->
-      <div class="md:hidden border-t pt-6 bg-bf-white sticky bottom-0 z-20">
-         <button id="apply-filters-mobile" class="w-full bg-bf-black text-bf-white py-4 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
-            Ver Productos (<span id="mobile-filter-count">0</span>)
-         </button>
+
+      <div class="md:hidden border-t pt-4 bg-bf-white sticky bottom-0 z-20">
+        <button id="apply-filters-mobile" class="w-full bg-bf-black text-bf-white py-3.5 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
+          Ver Productos (<span id="mobile-filter-count">0</span>)
+        </button>
       </div>
     </aside>
 
-    <div id="filter-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-500 md:hidden"></div>
+    <div id="filter-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
 
-    <!-- Content Grid -->
-    <div class="flex-1">
-      <div class="hidden md:block mb-10 text-left pt-2">
-        <h1 class="font-display text-5xl tracking-widest mb-4">El Catálogo</h1>
-        <p class="text-xs tracking-widest uppercase opacity-60"><span id="product-count">0</span> exclusividades encontradas</p>
+    <!-- Grid de Productos -->
+    <div class="flex-1 min-w-0">
+      <div class="hidden md:flex items-end justify-between mb-6 border-b border-gray-100 pb-4">
+        <div>
+          <h1 class="font-display text-4xl tracking-widest uppercase">El Catálogo</h1>
+          <p class="text-xs tracking-widest uppercase opacity-60 mt-2"><span id="product-count">0</span> fragancias encontradas</p>
+        </div>
       </div>
-      
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-x-10 md:gap-y-16" id="shop-grid">
-        <div class="col-span-full py-10 uppercase text-xs tracking-widest text-gray-400">Cargando catálogo completo...</div>
+
+      <!-- Chips de filtros aplicados -->
+      <div id="active-filters-bar" class="hidden mb-6 flex flex-wrap items-center gap-2">
+        <div id="active-filters-chips" class="flex flex-wrap gap-2"></div>
+        <button id="clear-chips-btn" class="text-[10px] uppercase tracking-widest font-semibold underline opacity-60 hover:opacity-100 ml-2">Limpiar filtros</button>
       </div>
-      <div id="loading-spinner" class="w-full text-center py-10 text-xs tracking-widest uppercase opacity-50 hidden">Cargando más esencias...</div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-x-8 md:gap-y-12" id="shop-grid">
+        <div class="col-span-full py-12 text-center uppercase text-xs tracking-widest text-gray-400">Cargando catálogo...</div>
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="empty-state" class="hidden py-20 text-center border border-gray-100 bg-bf-vapor px-6">
+        <p class="font-display text-lg tracking-widest uppercase mb-2">Sin resultados</p>
+        <p class="text-xs tracking-wider opacity-60 mb-6">No encontramos fragancias que coincidan con tu búsqueda o filtros aplicados.</p>
+        <button id="empty-reset-btn" class="bg-bf-black text-bf-white px-8 py-3 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
+          Limpiar filtros
+        </button>
+      </div>
     </div>
   </main>
 
-  <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full md:w-[450px] bg-bf-white shadow-2xl transform translate-x-full transition-transform duration-500 z-50 flex flex-col">
-    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
-      <h2 class="text-sm tracking-widest uppercase font-semibold">Tu Carrito</h2>
-      <button id="cart-close" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
+  <!-- Footer -->
+  <footer id="footer" class="relative py-20 w-full bg-bf-black text-bf-white flex flex-col items-center justify-center text-center px-4">
+    <img src="/logos/Bon Fragance cuadrado claro.png" class="w-24 mb-10 opacity-80" alt="Logo" />
+    <h3 class="font-display text-xl md:text-3xl tracking-[0.2em] mb-8">CONTÁCTANOS</h3>
+    <a href="https://wa.me/573163358519" target="_blank" class="flex items-center gap-3 mb-6 hover:opacity-70 transition-opacity">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span class="text-sm tracking-widest">+57 316 335 8519</span>
+    </a>
+    <div class="flex items-center gap-3 mb-6 opacity-60">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+      <span class="text-xs tracking-wider leading-relaxed">Centro Comercial Manzana 12, Local 114<br>Calle 12 # 13-85</span>
     </div>
-    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
-    <div class="p-6 border-t border-gray-100 bg-bf-vapor">
-      <div class="flex justify-between text-sm tracking-widest font-semibold uppercase mb-6">
-        <span>Subtotal</span>
+    <p class="text-[10px] tracking-widest opacity-30 mt-10 uppercase">© 2026 Bon Fragance. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Lightbox de Producto -->
+  <div id="product-lightbox" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[55] hidden flex items-center justify-center md:p-6">
+    <div class="bg-bf-white w-full h-full md:h-auto md:max-h-[92vh] md:max-w-5xl overflow-y-auto relative shadow-2xl">
+      <button id="lightbox-close" aria-label="Cerrar detalle del producto" class="fixed md:absolute top-4 right-4 z-20 w-10 h-10 bg-bf-white/90 border border-gray-200 flex items-center justify-center text-xl hover:bg-bf-black hover:text-bf-white transition-colors">
+        &times;
+      </button>
+      <div id="lightbox-content" class="p-6 md:p-10"></div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full md:w-[450px] bg-bf-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+    <div class="p-6 border-b border-gray-100 flex justify-between items-center text-bf-black">
+      <h2 class="text-sm tracking-widest uppercase font-semibold">Tu Carrito</h2>
+      <button id="cart-close" aria-label="Cerrar carrito" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-5 text-bf-black"></div>
+    <div class="p-6 border-t border-gray-100 bg-bf-vapor text-bf-black space-y-3">
+      <div id="cart-savings-row" class="hidden flex justify-between text-xs tracking-widest uppercase font-semibold text-bf-red">
+        <span>Ahorro por volumen</span>
+        <span id="cart-savings">$0</span>
+      </div>
+      <div class="flex justify-between text-sm tracking-widest font-semibold uppercase pb-3 border-b border-gray-200">
+        <span>Total</span>
         <span id="cart-total">$0</span>
       </div>
       <button onclick="window.checkoutCart()" class="w-full bg-bf-black text-bf-white py-4 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
-        Finalizar Pedido por WhatsApp
+        Finalizar por WhatsApp
       </button>
     </div>
   </div>
-  <div id="cart-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-500"></div>
+  <div id="cart-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
 
   <script src="/js/main.js"></script>
-<script src="/js/chat-widget.js"></script>
+  <script src="/js/chat-widget.js"></script>
 </body>
 </html>

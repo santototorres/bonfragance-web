@@ -1,14 +1,15 @@
 const router = require('express').Router();
 const { getProducts, getProductById } = require('../lib/db');
 
-// GET /api/products — All active products
+// GET /api/products — All visible & active products with images
 router.get('/', async (req, res) => {
   try {
     const { featured } = req.query;
-    const filters = { isActive: true };
+    const filters = { isActive: true, is_visible: true, includeImages: true };
     if (featured === 'true') filters.featured = true;
 
-    const products = await getProducts(filters);
+    const products = (await getProducts(filters))
+      .filter(p => p.is_visible !== false && Number(p.is_visible) !== 0);
     res.json({ success: true, data: products });
   } catch (err) {
     console.error('[Products]', err.message);
@@ -16,7 +17,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/products/:id — Single product
+// GET /api/products/:id — Single visible product
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -27,7 +28,7 @@ router.get('/:id', async (req, res) => {
     }
 
     const product = await getProductById(id);
-    if (!product) {
+    if (!product || product.is_visible === false || Number(product.is_visible) === 0) {
       return res.status(404).json({ success: false, error: 'Producto no encontrado.' });
     }
 
