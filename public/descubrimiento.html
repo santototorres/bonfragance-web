@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/logos/Bon Fragance favicon oscuro.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descubrimiento Olfativo | Bon Fragance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { 'bf-white': '#FFFFFF', 'bf-black': '#000000', 'bf-vapor': '#F9F9F9' }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Syne', 'sans-serif'] } } }
+    }
+  </script>
+  <style>
+    /* ── Quiz Styles ──────────────────────────────────── */
+    body { background: #0B1A3B; color: #fff; }
+    .quiz-inner { max-width: 700px; margin: 0 auto; width: 100%; padding: 2rem 1.5rem; display: flex; flex-direction: column; min-height: 100vh; justify-content: center; }
+    .quiz-header { text-align: center; margin-bottom: 2.5rem; margin-top: 4rem; }
+    .quiz-header h2 { font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 4vw, 2.5rem); letter-spacing: 0.2em; text-transform: uppercase; color: #fff; font-weight: 700; margin-bottom: 0.5rem; }
+    .quiz-header p { color: rgba(255,255,255,0.5); font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; }
+    /* Progress */
+    .quiz-progress-wrap { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; }
+    .quiz-progress-track { flex: 1; height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+    #quiz-progress-bar { height: 100%; background: #fff; border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+    #quiz-step-num { color: rgba(255,255,255,0.4); font-size: 0.65rem; letter-spacing: 0.2em; white-space: nowrap; }
+    /* Step container */
+    #quiz-step-container { transition: opacity 0.22s ease, transform 0.22s ease; }
+    .quiz-step-inner { text-align: center; }
+    .quiz-step-title { font-family: 'Syne', sans-serif; font-size: clamp(1.1rem, 3vw, 1.6rem); letter-spacing: 0.1em; text-transform: uppercase; color: #fff; font-weight: 700; margin-bottom: 0.5rem; }
+    .quiz-step-sub { color: rgba(255,255,255,0.45); font-size: 0.75rem; letter-spacing: 0.12em; margin-bottom: 2rem; }
+    /* Cards */
+    .quiz-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; max-width: 560px; margin: 0 auto 1.5rem; }
+    .quiz-cards-6 { grid-template-columns: repeat(3, 1fr); }
+    @media(max-width:480px){ .quiz-cards-6 { grid-template-columns: repeat(2, 1fr); } }
+    .quiz-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.2rem 0.8rem; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+    .quiz-card:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+    .quiz-card.selected { background: #fff; border-color: #fff; transform: translateY(-2px); }
+    .quiz-card.selected .quiz-card-label { color: #000; }
+    .quiz-card.selected .quiz-card-desc { color: rgba(0,0,0,0.6); }
+    .quiz-card-emoji { font-size: 1.6rem; line-height: 1; }
+    .quiz-card-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #fff; }
+    .quiz-card-desc { font-size: 0.6rem; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; line-height: 1.4; }
+    /* Chips */
+    .quiz-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; max-width: 620px; margin: 0 auto 1rem; }
+    .quiz-chip { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 100px; padding: 0.45rem 1rem; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.18s; }
+    .quiz-chip:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+    .quiz-chip.selected { background: #fff; border-color: #fff; color: #000; font-weight: 700; }
+    .quiz-chips-hint { font-size: 0.6rem; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; margin-bottom: 1.5rem; }
+    /* Buttons */
+    .quiz-btn-primary { background: #fff; color: #000; border: none; padding: 1rem 2.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .quiz-btn-primary:hover:not(:disabled) { background: #f0f0f0; transform: translateY(-1px); }
+    .quiz-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .quiz-btn-chips-next { margin-top: 0.5rem; }
+    .quiz-btn-secondary { background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.2); padding: 0.8rem 2rem; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+    .quiz-btn-secondary:hover { border-color: rgba(255,255,255,0.6); color: #fff; }
+    .quiz-btn-ghost { color: rgba(255,255,255,0.5); font-size: 0.65rem; letter-spacing: 0.15em; text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+    .quiz-btn-ghost:hover { color: #fff; }
+    /* Lead Capture */
+    .quiz-lead-capture { text-align: center; }
+    .quiz-lead-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .quiz-lead-perfil-badge { display: inline-block; border: 1px solid rgba(255,255,255,0.3); padding: 0.3rem 1.2rem; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.8); border-radius: 100px; margin-bottom: 1rem; }
+    .quiz-lead-form { max-width: 380px; margin: 1.5rem auto 0; text-align: left; }
+    .quiz-input-group { margin-bottom: 1.2rem; }
+    .quiz-input-group label { display: block; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 0.4rem; }
+    .quiz-input-group input { width: 100%; background: rgba(255,255,255,0.05); border: none; border-bottom: 1px solid rgba(255,255,255,0.2); padding: 0.7rem 0; font-size: 0.9rem; color: #fff; outline: none; transition: border-color 0.2s; }
+    .quiz-input-group input:focus { border-bottom-color: #fff; }
+    .quiz-input-group input::placeholder { color: rgba(255,255,255,0.2); }
+    .quiz-checkbox-label { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.65rem; color: rgba(255,255,255,0.4); line-height: 1.5; margin-bottom: 1.5rem; cursor: pointer; }
+    .quiz-checkbox-label input { margin-top: 2px; accent-color: #fff; flex-shrink: 0; }
+    .quiz-lead-error { color: #f87171; font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 1rem; }
+    .quiz-btn-lead { width: 100%; justify-content: center; }
+    /* Resultados */
+    .quiz-resultados { text-align: center; }
+    .quiz-perfil-header { margin-bottom: 2rem; }
+    .quiz-perfil-badge-lg { display: inline-block; border: 1px solid rgba(255,255,255,0.4); padding: 0.5rem 1.5rem; font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: #fff; border-radius: 100px; margin-bottom: 1rem; font-weight: 700; }
+    .quiz-perfil-desc { color: rgba(255,255,255,0.55); font-size: 0.8rem; letter-spacing: 0.05em; max-width: 420px; margin: 0 auto; line-height: 1.7; }
+    .quiz-result-section-title { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 1rem; font-weight: 600; }
+    .quiz-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 620px; margin: 0 auto; }
+    .quiz-result-grid-alt { grid-template-columns: repeat(3, 1fr); opacity: 0.75; }
+    @media(max-width:560px){ .quiz-result-grid { grid-template-columns: repeat(1, 1fr); } .quiz-result-grid-alt { grid-template-columns: repeat(1, 1fr); } }
+    .quiz-product-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; text-align: left; position: relative; transition: all 0.2s; }
+    .quiz-product-card--top { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
+    .quiz-product-badge { position: absolute; top: 0.6rem; left: 0.6rem; background: #fff; color: #000; font-size: 0.5rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 100px; }
+    .quiz-product-img-wrap { display: block; aspect-ratio: 1; background: rgba(255,255,255,0.05); overflow: hidden; }
+    .quiz-product-img-wrap img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: luminosity; padding: 0.5rem; transition: transform 0.4s; }
+    .quiz-product-card:hover img { transform: scale(1.05); }
+    .quiz-product-info { padding: 0.8rem; }
+    .quiz-product-brand { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 0.2rem; }
+    .quiz-product-name { font-size: 0.75rem; font-weight: 600; color: #fff; letter-spacing: 0.05em; line-height: 1.3; margin-bottom: 0.2rem; }
+    .quiz-product-size { font-size: 0.55rem; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; margin-bottom: 0.6rem; }
+    .quiz-product-footer { display: flex; justify-content: space-between; align-items: center; }
+    .quiz-product-price { font-size: 0.7rem; font-weight: 700; color: #fff; letter-spacing: 0.05em; }
+    .quiz-add-cart { background: #fff; color: #000; border: none; padding: 0.35rem 0.7rem; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-radius: 3px; transition: all 0.2s; }
+    .quiz-add-cart:hover { background: #e0e0e0; }
+    .quiz-restart-area { display: flex; align-items: center; justify-content: center; gap: 2rem; margin-top: 2.5rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+  <header id="main-header" class="fixed top-0 left-0 w-full z-40 transition-colors duration-500 bg-black/50 backdrop-blur-md text-bf-white py-6 px-4 md:px-12 flex justify-between items-center">
+    <div class="relative z-10 w-1/3">
+      <a href="/" class="text-xs md:text-sm tracking-widest hover:opacity-70 transition-opacity uppercase font-medium flex items-center gap-2">
+        ← Volver
+      </a>
+    </div>
+    <div class="relative z-10 w-1/3 flex justify-center">
+      <a href="/"><img src="/logos/Bon Fragance horizontal claro.png" alt="Bon Fragance" class="h-[30px] md:h-[40px] object-contain drop-shadow-sm" /></a>
+    </div>
+    <div class="relative z-10 w-1/3 flex justify-end">
+    </div>
+  </header>
+
+  <!-- INTRO SECTION (Will hide and show quiz container) -->
+  <section id="quiz-intro" class="min-h-screen flex items-center justify-center pt-24 pb-12 px-6">
+    <div class="max-w-xl text-center">
+      <div class="text-5xl mb-6">✨</div>
+      <h1 class="font-display text-2xl md:text-4xl tracking-widest uppercase mb-6 drop-shadow-lg">Descubrimiento Olfativo</h1>
+      <p class="text-sm tracking-widest opacity-70 mb-12 leading-relaxed">Cada persona tiene un aura olfativa única. Déjanos conocer tus preferencias, momentos y vibra, para encontrar la fragancia de lujo que haga match perfecto contigo.</p>
+      <button id="quiz-start-btn" class="quiz-btn-primary mx-auto">Empezar Experiencia →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ CONTAINER (Hidden initially) -->
+  <section id="quiz-main" class="min-h-screen w-full flex items-center justify-center overflow-y-auto hidden">
+    <div class="quiz-inner">
+      <div class="quiz-header">
+        <h2>Descubrimiento Olfativo</h2>
+        <p>Una experiencia para revelar tu fragancia ideal</p>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-track"><div id="quiz-progress-bar"></div></div>
+        <span id="quiz-step-num">1 / 9</span>
+      </div>
+      <div id="quiz-step-container"></div>
+    </div>
+  </section>
+
+  <script src="/js/descubrimiento.js"></script>
+<script src="/js/chat-widget.js"></script>
+</body>
+</html>

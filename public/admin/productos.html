@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Catálogo Admin — Bon Fragance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="/logos/Bon Fragance favicon oscuro.png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={theme:{extend:{colors:{'bf-black':'#000','bf-white':'#fff','bf-vapor':'#F9F9F9'},fontFamily:{sans:['Inter','sans-serif'],display:['Syne','sans-serif']}}}}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Custom scrollbar for chips */
+    #notes-container::-webkit-scrollbar { width: 4px; }
+    #notes-container::-webkit-scrollbar-track { background: #f1f1f1; }
+    #notes-container::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-bf-vapor text-bf-black font-sans antialiased min-h-screen flex flex-col">
+
+  <div id="auth-gate" class="fixed inset-0 bg-bf-black flex items-center justify-center z-50">
+    <div class="bg-bf-white p-10 max-w-sm w-full mx-4 shadow-2xl">
+      <img src="/logos/Bon Fragance cuadrado oscuro.png" class="w-16 mx-auto mb-6 opacity-80" alt="Logo"/>
+      <h1 class="font-display text-xl tracking-[0.3em] uppercase text-center mb-8">Admin</h1>
+      <input id="token-input" type="password" placeholder="Token de acceso" class="w-full border-b border-gray-300 py-3 mb-6 text-sm tracking-widest outline-none focus:border-bf-black bg-transparent"/>
+      <button onclick="doLogin()" class="w-full bg-bf-black text-bf-white py-4 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">Acceder</button>
+      <p id="auth-error" class="text-red-500 text-xs text-center mt-4 hidden">Token inválido.</p>
+    </div>
+  </div>
+
+  <div id="admin-app" class="hidden flex min-h-screen w-full">
+    <aside class="w-64 bg-bf-black text-bf-white flex flex-col p-8 min-h-screen shrink-0">
+      <img src="/logos/Bon Fragance horizontal claro.png" class="h-12 object-contain mb-12 opacity-80" alt="Logo"/>
+      <nav class="flex flex-col gap-2 text-[11px] tracking-widest uppercase font-medium">
+        <a href="/admin" class="px-4 py-3 hover:bg-white/10 rounded-sm transition-colors">Órdenes</a>
+        <a href="/admin/productos" class="px-4 py-3 bg-white/10 rounded-sm">Catálogo</a>
+        <a href="/admin/leads" class="px-4 py-3 hover:bg-white/10 rounded-sm transition-colors">Perfiles</a>
+        <a href="/admin/ai" class="px-4 py-3 hover:bg-white/10 rounded-sm transition-colors">Agente IA</a>
+      </nav>
+    </aside>
+    <main class="flex-1 p-10 overflow-x-hidden overflow-y-auto w-full relative">
+      <div class="flex justify-between items-end mb-8">
+        <div>
+          <h1 class="font-display text-3xl tracking-widest uppercase text-bf-black">Catálogo</h1>
+          <p id="product-count" class="text-[10px] uppercase tracking-widest opacity-50 mt-2">Cargando...</p>
+        </div>
+      </div>
+      <div class="bg-white shadow-sm border border-gray-100 rounded-sm overflow-hidden">
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse min-w-max" id="products-table">
+            <thead><tr class="bg-gray-50 border-b border-gray-100 text-[10px] uppercase tracking-widest text-gray-500">
+              <th class="p-4 font-semibold w-16">Img</th>
+              <th class="p-4 font-semibold">Marca</th>
+              <th class="p-4 font-semibold">Nombre</th>
+              <th class="p-4 font-semibold">Precio</th>
+              <th class="p-4 font-semibold">Tipo</th>
+              <th class="p-4 font-semibold">Estado</th>
+              <th class="p-4 font-semibold w-24 text-center">Modificar</th>
+            </tr></thead>
+            <tbody id="products-body"><tr><td colspan="7" class="p-8 text-center text-xs opacity-50">Cargando productos...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl my-8 mx-auto rounded-sm shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+        <h2 class="text-xs uppercase tracking-widest font-bold">Editar Perfume</h2>
+        <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-black">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Column 1 -->
+          <div class="space-y-4">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Nombre Corto</label>
+              <input type="text" id="m-name" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm"/>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Marca / Casa Perfumera</label>
+              <select id="m-brand" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm">
+                <!-- Autocompletado via JS -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Precio (COP sin puntos)</label>
+              <input type="number" id="m-price" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm"/>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Estado</label>
+              <select id="m-active" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm">
+                <option value="true">Activo / Visible</option>
+                <option value="false">Oculto / Agotado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Categoría General</label>
+              <select id="m-category" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm">
+                <option value="Unisex">Unisex</option>
+                <option value="Hombres">Hombre</option>
+                <option value="Mujeres">Mujer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Tamaño (e.g. 100ml)</label>
+              <input type="text" id="m-size" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm"/>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Subir Imagen Frontal</label>
+              <input type="file" id="m-image-file" accept="image/*" class="w-full border border-gray-300 p-1 text-xs outline-none focus:border-black rounded-sm"/>
+              <input type="text" id="m-image" class="hidden"/>
+            </div>
+          </div>
+          <!-- Column 2 -->
+          <div class="space-y-4">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Familia Olfativa Principal</label>
+              <select id="m-family" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm bg-white">
+                <option value="Amaderado">Amaderado</option>
+                <option value="Oriental">Oriental</option>
+                <option value="Floral Frutal">Floral Frutal</option>
+                <option value="Floral Oriental">Floral Oriental</option>
+                <option value="Fresco Acuático">Fresco Acuático</option>
+                <option value="Fresco Aromático">Fresco Aromático</option>
+                <option value="Gourmand">Gourmand</option>
+                <option value="Cítrico">Cítrico</option>
+                <option value="Fougere">Fougere</option>
+                <option value="Chypre">Chypre</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Ocasión</label>
+              <select id="m-occasion" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm bg-white">
+                <option value="Día">Día</option>
+                <option value="Noche">Noche</option>
+                <option value="Todo Ocasión">Todo Ocasión</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Intensidad</label>
+                <select id="m-intensity" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm bg-white">
+                  <option value="Suave">Suave</option>
+                  <option value="Moderada">Moderada</option>
+                  <option value="Intensa">Intensa</option>
+                  <option value="Muy Intensa">Muy Intensa</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Tipo</label>
+                <select id="m-type" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm bg-white">
+                  <option value="EDP">EDP (Eau de Parfum)</option>
+                  <option value="EDT">EDT (Eau de Toilette)</option>
+                  <option value="Parfum">Parfum</option>
+                  <option value="Extrait">Extrait de Parfum</option>
+                </select>
+              </div>
+            </div>
+            
+            <!-- Multi Notes Select -->
+            <div class="pt-2">
+              <label class="flex justify-between items-end text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2 border-b pb-1">
+                <span>Notas Olfativas Seleccionadas</span>
+                <span id="notes-counter" class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 rounded-sm py-0.5">0 / 3</span>
+              </label>
+              <div id="notes-container" class="w-full border border-gray-300 rounded-sm p-3 bg-gray-50 flex flex-wrap gap-2 max-h-40 overflow-y-auto mt-2">
+                <!-- Chips via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-6 border-t border-gray-100 flex justify-end gap-3 shrink-0">
+        <button type="button" onclick="closeModal()" class="px-6 py-2 border border-gray-300 text-[11px] tracking-widest font-bold uppercase hover:bg-gray-50 rounded-sm">Cancelar</button>
+        <button type="button" id="m-save-btn" class="px-6 py-2 bg-bf-black text-white text-[11px] tracking-widest font-bold uppercase hover:bg-gray-800 rounded-sm shadow-md">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bf_admin_token';
+    let adminToken = localStorage.getItem(STORAGE_KEY) || '';
+    let allProducts = [];
+    let editingId = null;
+
+    // Fixed master lists for DB Standardization
+    const M_BRANDS = [
+      "Afnan", "Ahli", "Al Haramain", "Ariana Grande", "Armaf", "Bharara", "Britney Spears", "Bulgari", 
+      "Burberry", "Calvin Klein", "Carolina Herrera", "Cartier", "Chanel", "Creed", "Diesel", "Dior", 
+      "Dolce & Gabbana", "Ferrari", "Giorgio Armani", "Givenchy", "Gucci", "Hugo Boss", "Ilmin", "Issey Miyake", 
+      "Jean Paul Gaultier", "Kenzo", "Lacoste", "Lancome", "Lattafa", "Le Labo", "Marc Jacobs", "Mont Blanc", 
+      "Montale", "Moschino", "Orientica", "Paco Rabanne", "Parfums de Marly", "Paris Hilton", "Perry Ellis", 
+      "Ralph Lauren", "Versace", "Victorinox Swiss Army", "Yves Saint Laurent"
+    ].sort();
+
+    const M_NOTES = [
+      "Abedul", "Aldehídos", "Algodón de azúcar", "Almendra", "Almizcle", "Almizcle marino", "Almizcle negro", "Amapola", "Ambar",
+      "Bambú", "Bergamota", "Café", "Canela", "Cardamomo", "Cedro", "Ciruela", "Cobaña", "Coco", "Cuero", "Cupcake", 
+      "Durazno", "Enebro", "Especias", "Flor de loto", "Flor de saúco", "Frambuesa", "Frutos del bosque", "Granada", "Grosella", "Guayaco",
+      "Higo", "Incienso", "Iris", "Jazmín", "Jengibre", "Kiwi", "Litchi", "Laurel", "Lavanda", "Lima", "Limón", "Loto",
+      "Madera", "Magnolia", "Mandarina", "Manzana", "Maracuyá", "Marino", "Melón", "Menta", "Miel", "Mora", "Musgo", 
+      "Naranja", "Naranja amarga", "Nenúfar", "Neroli", "Osmanto", "Oud", "Pera", "Piña", "Pomelo", "Rosa", "Rosa silvestre", 
+      "Sal marina", "Salvia", "Sandia", "Sándalo", "Té verde", "Tonka", "Tuña", "Vainilla", "Vetiver", "Vino tinto", "Violeta", "Ylang"
+    ];
+
+    let selectedNotes = []; // User selected maximum 3
+
+    function buildSelectors() {
+      // populate brand selector
+      const brandHtml = M_BRANDS.map(b => `<option value="${b}">${b}</option>`).join('');
+      document.getElementById('m-brand').innerHTML = brandHtml;
+    }
+
+    function renderNotesChips() {
+      const isMaxxed = selectedNotes.length >= 3;
+      document.getElementById('notes-counter').innerText = `${selectedNotes.length} / 3`;
+      
+      let html = '';
+      M_NOTES.forEach(note => {
+        const isSelected = selectedNotes.includes(note);
+        const isDisabled = isMaxxed && !isSelected;
+        
+        let classes = '';
+        if (isSelected) {
+          classes = "bg-bf-black text-white border-bf-black shadow-sm font-semibold scale-[1.02] transition-transform";
+        } else if (isDisabled) {
+          classes = "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-50";
+        } else {
+          classes = "bg-white text-gray-700 border-gray-300 hover:border-gray-500 cursor-pointer transition-colors";
+        }
+
+        html += `<div onclick="toggleNote('${note}')" class="text-[10px] px-3 py-1.5 rounded-full border ${classes} flex items-center select-none">
+          ${note}
+          ${isSelected ? `<svg class="w-3 h-3 ml-1 text-white opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>` : ''}
+        </div>`;
+      });
+      document.getElementById('notes-container').innerHTML = html;
+    }
+
+    function toggleNote(note) {
+      if (selectedNotes.includes(note)) {
+        selectedNotes = selectedNotes.filter(n => n !== note);
+      } else {
+        if (selectedNotes.length < 3) {
+          selectedNotes.push(note);
+        }
+      }
+      renderNotesChips();
+    }
+
+    async function doLogin() {
+      adminToken = document.getElementById('token-input').value.trim();
+      if (!adminToken) return;
+      loadProducts();
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('/api/admin/products', {
+          headers: { 'Authorization': 'Bearer ' + adminToken }
+        });
+        if (res.status === 401 || res.status === 403) {
+          document.getElementById('auth-error').classList.remove('hidden');
+          return;
+        }
+        const json = await res.json();
+        localStorage.setItem(STORAGE_KEY, adminToken);
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('admin-app').classList.remove('hidden');
+        document.getElementById('admin-app').classList.add('flex');
+        
+        // Populate specific dropdowns once user is authorized
+        buildSelectors();
+        
+        allProducts = json.data;
+        document.getElementById('product-count').textContent = allProducts.length + ' productos en catálogo';
+        renderTable();
+      } catch (e) {
+        document.getElementById('auth-error').textContent = 'Error de red.';
+        document.getElementById('auth-error').classList.remove('hidden');
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('products-body');
+      tbody.innerHTML = allProducts.map(p => {
+        // Fix any missing data display
+        let fam = p.family || '-';
+        let occ = p.occasion || '-';
+        if(fam.length > 20) fam = fam.substring(0,20)+'...';
+        return `
+        <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors ${!p.isActive?'opacity-50':''}">
+          <td class="p-4"><img src="${p.image}" class="w-10 h-10 object-contain mix-blend-multiply" onerror="this.style.display='none'"/></td>
+          <td class="p-4 text-xs font-semibold tracking-widest whitespace-nowrap">${p.brand || 'N/A'}</td>
+          <td class="p-4 text-sm font-medium whitespace-nowrap">${p.name} <span class="text-gray-400 text-[10px] ml-1">${p.size||''}</span></td>
+          <td class="p-4 text-sm font-semibold whitespace-nowrap">$${Number(p.price).toLocaleString('es-CO')}</td>
+          <td class="p-4 text-xs opacity-70 whitespace-nowrap">${p.type||'EDP'}</td>
+          <td class="p-4"><span class="text-[10px] px-2 py-1 rounded-full font-bold uppercase ${p.isActive?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-800'}">${p.isActive?'Activo':'Inactivo'}</span></td>
+          <td class="p-4 text-center">
+            <button onclick="openModal('${p.id}')" class="text-gray-400 hover:text-emerald-600 transition-colors bg-white border border-gray-200 px-3 py-1 rounded shadow-sm text-xs uppercase tracking-widest">
+              Editar
+            </button>
+          </td>
+        </tr>
+      `}).join('');
+    }
+
+    function openModal(id) {
+      editingId = id;
+      const p = allProducts.find(x => x.id === id);
+      if(!p) return;
+      
+      document.getElementById('m-name').value = p.name || '';
+      document.getElementById('m-price').value = p.price || 0;
+      document.getElementById('m-active').value = p.isActive ? 'true' : 'false';
+      document.getElementById('m-size').value = p.size || '';
+      document.getElementById('m-category').value = p.category || 'Unisex';
+      document.getElementById('m-image').value = p.image || '';
+      document.getElementById('m-image-file').value = ''; 
+      
+      // Selectors mapping gracefully
+      document.getElementById('m-brand').value = M_BRANDS.includes(p.brand) ? p.brand : (M_BRANDS[0]);
+      let famValid = Array.from(document.getElementById('m-family').options).map(o=>o.value);
+      
+      // Try fuzzy match for family if it's imported odd from PDF
+      let matchedFam = 'Floral Frutal';
+      if(p.family) {
+        if(p.family.includes('Madera') || p.family.includes('Amaderado')) matchedFam = 'Amaderado';
+        if(p.family.includes('Orient')) matchedFam = 'Oriental';
+        if(p.family.includes('Floral') && p.family.includes('Frutal')) matchedFam = 'Floral Frutal';
+        if(p.family.includes('Floral') && p.family.includes('Orient')) matchedFam = 'Floral Oriental';
+        if(p.family.includes('Acuátic')) matchedFam = 'Fresco Acuático';
+        if(p.family.includes('Citric')) matchedFam = 'Cítrico';
+        if(p.family.includes('Gourmand')) matchedFam = 'Gourmand';
+      }
+      document.getElementById('m-family').value = M_BRANDS.includes(p.family) ? p.family : (famValid.includes(p.family) ? p.family : matchedFam);
+      
+      let matchedOcc = 'Todo Ocasión';
+      if(p.occasion === 'Día' || p.occasion === 'Noche') matchedOcc = p.occasion;
+      document.getElementById('m-occasion').value = matchedOcc;
+      
+      let matchedInt = 'Moderada';
+      if(p.intensity === 'Suave' || p.intensity === 'Intensa' || p.intensity === 'Muy Intensa') matchedInt = p.intensity;
+      document.getElementById('m-intensity').value = matchedInt;
+
+      let matchedType = 'EDP';
+      if(p.type === 'EDT' || p.type === 'Parfum' || p.type === 'Extrait') matchedType = p.type;
+      document.getElementById('m-type').value = matchedType;
+
+      // Parse notes
+      selectedNotes = [];
+      if(p.notes){
+        try {
+          const par = JSON.parse(p.notes);
+          if(Array.isArray(par)) {
+            // only keep valid M_NOTES up to 3
+            selectedNotes = par.filter(n => M_NOTES.includes(n)).slice(0, 3);
+          }
+        } catch(e) { } // Old comma-separated not supported here to prevent bad data
+      }
+      renderNotesChips();
+      
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      editingId = null;
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    document.getElementById('m-save-btn').addEventListener('click', async () => {
+      if(!editingId) return;
+      const btn = document.getElementById('m-save-btn');
+      btn.innerText = 'Guardando...';
+      btn.disabled = true;
+
+      try {
+        const fileInput = document.getElementById('m-image-file');
+        
+        // 1. Upload
+        if (fileInput.files.length > 0) {
+          const form = new FormData();
+          form.append('image', fileInput.files[0]);
+          const upRes = await fetch('/api/admin/products/' + editingId + '/image', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + adminToken },
+            body: form
+          });
+          const upJson = await upRes.json();
+          if(!upJson.success) {
+            alert('Error subiendo imagen: ' + (upJson.error || 'Check file size.'));
+          }
+        }
+
+        // 2. Save
+        const data = {
+          name: document.getElementById('m-name').value.trim(),
+          brand: document.getElementById('m-brand').value,
+          price: parseInt(document.getElementById('m-price').value),
+          isActive: document.getElementById('m-active').value === 'true',
+          size: document.getElementById('m-size').value.trim(),
+          type: document.getElementById('m-type').value,
+          family: document.getElementById('m-family').value,
+          category: document.getElementById('m-category').value,
+          occasion: document.getElementById('m-occasion').value,
+          intensity: document.getElementById('m-intensity').value,
+          notes: JSON.stringify(selectedNotes)
+        };
+
+        const res = await fetch(`/api/admin/products/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminToken },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        
+        if (json.success) {
+          await loadProducts();
+          closeModal();
+        } else {
+          alert('Error: ' + json.error);
+        }
+      } catch(e) {
+        alert('Hubo un error de red o al guardar.');
+      } finally {
+        btn.innerText = 'Guardar Producto';
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('token-input').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+    if (adminToken) loadProducts();
+  </script>
+</body>
+</html>

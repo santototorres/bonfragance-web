@@ -1,0 +1,25 @@
+{
+  "name": "bonfragance-api",
+  "version": "1.0.0",
+  "description": "Bon Fragance API Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "multer": "^2.1.1",
+    "mysql2": "^3.11.5",
+    "openai": "^6.34.0",
+    "pdf-parse": "^2.4.5",
+    "pdf2json": "^4.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

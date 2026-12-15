@@ -1,0 +1,215 @@
+Nombre         Precio normal Categorías  Marca       Tamaño   Familia OlfativaOcasión   Intensidad  Clima   Notas PrincipalesPopularidad Tipo
+9PM               10000Hombres   Afnan       100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Oud, Ambar, VainillaModerno   EDP
+AHLI              100000 Unisex   Ahli        50 ml   Oriental EspeciadoNoche   Intensa   Caliente   Oud, Especias, RosaModerno   EDP
+AMBER OUD RUBI          100000 Unisex   Al Haramain     100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Oud, Ambar, RosaClásico   EDP
+AMBER OUD GOLD          100000 Unisex   Al Haramain     100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Oud, Ambar, CedroClásico   EDP
+ARI              100000 Mujeres   Ariana Grande    100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Frambuesa, Pera, JazmínModerno   EDP
+R.E.M             100000 Mujeres   Ariana Grande    100 ml   Floral OrientalNoche   Intensa   Frío    Vainilla, Frutos del bosque, MusgoModerno   EDP
+THANKU, NEXT           100000 Mujeres   Ariana Grande    100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Manzana, Rosa, AlmizcleModerno   EDP
+CLOUD             100000 Mujeres   Ariana Grande    100 ml   Gourmand VainillaTodo Ocasión Moderada   Todo clima  Lavanda, Vainilla, AlmizcleModerno   EDP
+SWEET LIKE CANDY          100000 Mujeres   Ariana Grande    100 ml   Gourmand DulceDía    Suave   Todo clima  Algodón de azúcar, Mora, VainillaModerno   EDP
+CLUB DE NUIT INTENSE MAN       100000 Hombres   Armaf       100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Limón, Cedro, AbedulModerno   EDP
+CLUB DE NUIT WOMAN         100000 Mujeres   Armaf       100 ml   Floral AmaderadoNoche   Intensa   Todo clima  Rosa, Jazmín, AmbarModerno   EDP
+BLEU              100000 Hombres   Bharara      100 ml   Fresco AcuáticoDía    Moderada   Todo clima  Madera, Ambar, AlmizcleModerno   EDP
+NICHE             100000 Unisex   Bharara      100 ml   Oriental AmaderadoNoche   Intensa   Caliente   Oud, Sándalo, AlmizcleModerno   EDP
+KING              100000 Unisex   Bharara      100 ml   Oriental AmaderadoNoche   Intensa   Caliente   Oud, Cedro, CueroModerno   EDP
+FANTASY             100000 Mujeres   Britney Spears    100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Kiwi, Lichi, CupcakeClásico   EDP
+FANTASY SHEER          100000 Mujeres   Britney Spears    100 ml   Floral FrutalTodo Ocasión Suave   Todo clima  Naranja, Jazmín, SándaloModerno   EDT
+FANTASY MIDNIGTH          100000 Mujeres   Britney Spears    100 ml   Floral OrientalNoche   Intensa   Frío    Ciruela, Rosa, AlmizcleModerno   EDP
+FANTASY ELECTRIC          100000 Mujeres   Britney Spears    100 ml   Floral FrutalDía    Moderada   Todo clima  Kiwi, Jazmín, VainillaModerno   EDT
+AMETHYSTE            100000 Mujeres   Bulgari      65 ml   Floral FrutalDía    Suave   Todo clima  Violeta, Cedro, AlmizcleClásico   EDT
+PINK SAPPHIRE          100000 Mujeres   Bulgari      65 ml   Floral FrutalDía    Suave   Todo clima  Rosa, Lichi, FrambuesaModerno   EDT
+ROSE GOLDEA            80000Mujeres   Bulgari      90 ml   Floral FrutalTodo Ocasión Intensa   Caliente   Rosa, Almizcle, MaderaModerno   EDP
+CRYSTALLINE           100000 Mujeres   Bulgari      65 ml   Floral FrutalDía    Suave   Todo clima  Bambú, Almizcle marino, MusgoClásico   EDT
+CORAL             100000 Mujeres   Bulgari      65 ml   Floral FrutalTodo Ocasión Suave   Todo clima  Mandarina, Magnolia, CedroModerno   EDT
+RIVA SOLARE           100000 Mujeres   Bulgari      100 ml   Floral FrutalTodo Ocasión Moderada   Caliente   Mandarina, Neroli, CocoModerno   EDT
+HER INTENSE           100000 Mujeres   Burberry      100 ml   Floral OrientalNoche   Intensa   Frío    Grosella, Jazmín, AlmizcleModerno   EDP
+BURBERRY             100000 Mujeres   Burberry      100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Pera, Rosa, SándaloClásico   EDP
+EUPHORIA             100000 Mujeres   Calvin Klein     100 ml   Floral OrientalNoche   Intensa   Frío    Granada, Flor de loto, CobañaClásico   EDP
+ETERNITY             100000 Hombres   Calvin Klein     100 ml   Orental DulceNoche   Moderada   Todo clima  Lavanda, Sándalo, CedroClásico   EDT
+ETERNITY             100000 Mujeres   Calvin Klein     100 ml   Fresco AcuáticoDía    Moderada   Todo clima  Lirio, Jazmín, SándaloClásico   EDP
+CK ONE             100000 Unisex   Calvin Klein     100 ml   Floral FougereTodo Ocasión Suave   Todo clima  Bergamota, Té verde, CedroClásico   EDT
+EUPHORIA MEN           100000 Hombres   Calvin Klein     100 ml   Floral FrutalTodo Ocasión Intensa   Frío    Vino tinto, Cuero, SándaloClásico   EDT
+CK 2              100000 Unisex   Calvin Klein     100 ml   Floral FrutalDía    Suave   Todo clima  Limón, Almizcle, MaderaModerno   EDT
+BE               100000 Unisex   Calvin Klein     100 ml   Floral AmaderadoTodo Ocasión Suave   Todo clima  Ciruela, Madera, AlmizcleClásico   EDT
+Good Girl Fantastic Pink       100000 Mujeres   Carolina Herrera   80 ml   Gourmand DulceDía    Moderada   Todo clima  Rosa, Tuña, AlmizcleModerno   EDP
+212 Heroes Men          100000 Hombres   Carolina Herrera   90 ml   Fresco AromáticoDía    Moderada   Todo clima  Lavanda, Madera, AlmizcleModerno   EDT
+GOOD GIRL VERY           80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Muy Intensa Frío    Café, Vainilla, SándaloTendencia  Parfum
+GOOD GIRL DAZZLING GARDEN      80000Mujeres   Carolina Herrera   80 ml   Fresco AromáticoTodo Ocasión Intensa   Todo clima  Rosa, Jazmín, SándaloTendencia  EDP
+CH MEN             100000 Hombres   Carolina Herrera   100 ml   Fresco AcuáticoDía    Moderada   Todo clima  Bergamota, Cedro, AlmizcleClásico   EDT
+212 VIP BLACK          100000 Hombres   Carolina Herrera   100 ml   Aromático FougereDía    Intensa   Frío    Lavanda, Cedro, CueroModerno   EDP
+212 VIP MEN           100000 Hombres   Carolina Herrera   100 ml   Aromático EspeciadoNoche   Intensa   Frío    Menta, Cedro, VainillaModerno   EDP
+212 MEN             100000 Hombres   Carolina Herrera   100 ml   Oriental AmaderadoNoche   Moderada   Todo clima  Jengibre, Cedro, AlmizcleClásico   EDT
+212 SEXY MEN           100000 Hombres   Carolina Herrera   100 ml   Floral ChypréTodo Ocasión Moderada   Todo clima  Cardamomo, Cedro, AlmizcleClásico   EDT
+----------------Page (0) Break----------------
+Nombre         Precio normal Categorías  Marca       Tamaño   Familia OlfativaOcasión   Intensidad  Clima   Notas PrincipalesPopularidad Tipo
+212 AQUA             100000 Hombres   Carolina Herrera   100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Marino, Madera, AlmizcleModerno   EDT
+212 VIP WILD PARTY         100000 Hombres   Carolina Herrera   100 ml   Floral EspeciadoTodo Ocasión Intensa   Frío    Piña, Cedro, AlmizcleModerno   EDP
+BAD BOY             100000 Hombres   Carolina Herrera   100 ml   Oriental AmaderadoNoche   Intensa   Frío    Salvia, Cedro, Almizcle negroModerno   EDP
+CH               100000 Mujeres   Carolina Herrera   100 ml   Oriental AmaderadoNoche   Moderada   Todo clima  Mandarina, Iris, SándaloClásico   EDP
+212 HEROES            100000 Mujeres   Carolina Herrera   100 ml   Floral OrientalNoche   Moderada   Todo clima  Rosa, Madera, AlmizcleModerno   EDT
+CH INSIGNIA           100000 Mujeres   Carolina Herrera   100 ml   Floral OrientalNoche   Intensa   Frío    Rosa, Sándalo, AmbarModerno   EDP
+GOOD GIRL            80000Mujeres   Carolina Herrera   80 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Café, Jazmín, TonkaClásico   EDP
+GOOD GIRL LEGERE          80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Intensa   Frío    Café, Madera, AlmizcleClásico   EDP
+212 SEXY             100000 Mujeres   Carolina Herrera   100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Rosa, Durazno, AlmizcleClásico   EDP
+212              100000 Mujeres   Carolina Herrera   100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Rosa, Sándalo, AlmizcleClásico   EDT
+GOOD GIRL DOT DRAMA        80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Muy Intensa Frío    Café, Vainilla, JazmínTendencia  Parfum
+212 VIP ROSE            80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Muy Intensa Frío    Rosa, Litchi, AlmizcleClásico   EDP
+212 VIP ROSE EXTRA         80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Muy Intensa Frío    Rosa, Litchi, VainillaModerno   EDP
+212 VIP WILD PARTY         80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Intensa   Frío    Piña, Rosa, AlmizcleModerno   EDP
+212 VIP             80000Mujeres   Carolina Herrera   80 ml   Floral OrientalNoche   Muy Intensa Frío    Rosa, Almizcle, MaderaClásico   EDP
+CONCENTREE            100000 Unisex   Cartier      100 ml   Oriental AmaderadoTodo Ocasión Intensa   Todo clima  Madera, Sándalo, AlmizcleModerno   EDP
+TENDRE             100000 Mujeres   Chanel       100 ml   Floral AcuosoDía    Suave   Todo clima  Magnolia, Cedro, AlmizcleClásico   EDT
+FRAICHE             100000 Mujeres   Chanel       100 ml   Floral FrescoDía    Suave   Todo clima  Jazmín, Naranja, AlmizcleClásico   EDT
+CHANCE             100000 Mujeres   Chanel       100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Jazmín, Iris, AlmizcleClásico   EDT
+COCO MADEMOISELLE         100000 Mujeres   Chanel       100 ml   Floral OrientalNoche   Intensa   Frío    Rosa, Jazmín, VetiverClásico   EDP
+ALLURE SPORT           100000 Hombres   Chanel       100 ml   Fresco AromáticoDía    Moderada   Todo clima  Mandarina, Cedro, VainillaClásico   EDT
+BLEU              100000 Hombres   Chanel       100 ml   Aromático AmaderadoTodo Ocasión Intensa   Todo clima  Cedro, Sándalo, InciensoClásico   EDP
+CHANEL #5            10000Mujeres   Chanel       100 ml   Floral AldehídicoNoche   Intensa   Frío    Aldehídos, Jazmín, RosaClásico   EDP
+GREEN IRISH TWEED         120000 Hombres   Creed       120 ml   Fresco AmaderadoDía    Intensa   Todo clima  Violeta, Sándalo, IrisClásico   EDT
+MILLESIME IMPERIALE        100000 Hombres   Creed       100 ml   Fresco CítricoDía    Moderada   Caliente   Mandarina, Cedro, AlmizcleClásico   EDT
+SILVER MOUNTAIN WATER       120000 Unisex   Creed       120 ml   Fresco AcuáticoDía    Moderada   Todo clima  Bergamota, Cedro, AlmizcleClásico   EDT
+AVENTUS FOR HER          80000Mujeres   Creed       75 ml   Floral FrutalTodo Ocasión Intensa   Todo clima  Bergamota, Rosa, AlmizcleModerno   EDP
+AVENTUS             120000 Hombres   Creed       120 ml   Amaderado FuméNoche   Muy Intensa Frío    Abedul, Piña, CedroClásico   EDP
+SET CREED            100000 Hombres   Creed       30 ml   Amaderado FuméDía    Moderada   Todo clima  Cedro, Almizcle, BergamotaClásico   EDT
+ONLY THE BRAVE          100000 Hombres   Diesel       100 ml   Aromático FougereDía    Moderada   Todo clima  Limón, Cedro, CueroModerno   EDT
+ONLY THE BRAVE TATTOO       100000 Hombres   Diesel       100 ml   Oriental AmaderadoNoche   Intensa   Frío    Cuero, Guayaco, AlmizcleModerno   EDT
+J'adore             14000Mujeres   Dior        100 ml   Floral Suave Todo Ocasión Intensa   Frío    Rosa, Jazmín, YlangClásico   EDP
+Sauvage             150000 Hombres   Dior        100 ml   Fresco AromáticoTodo Ocasión Muy Intensa Todo clima  Bergamota, Cedro, VetiverClásico   EDP
+JOY              100000 Mujeres   Dior        100 ml   Floral FrutalTodo Ocasión Intensa   Todo clima  Rosa, Jazmín, AlmizcleModerno   EDP
+MISS              100000 Mujeres   Dior        100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Rosa, Jazmín, IrisClásico   EDP
+FAHRENHEIT            100000 Hombres   Dior        100 ml   Leather EspeciadoNoche   Intensa   Frío    Cuero, Violeta, CedroClásico   EDT
+SAUVAGE ELIXIR          100000 Hombres   Dior        100 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Cedro, Especias, AlmizcleTendencia  Parfum
+K               80000Hombres   Dolce & Gabbana   100 ml   Amaderado EspeciadoNoche   Intensa   Frío    Madera, Cardamomo, CueroModerno   EDP
+LIGHT BLUE            100000 Hombres   Dolce & Gabbana   125 ml   Fresco AcuáticoDía    Moderada   Caliente   Mandarina, Madera, AlmizcleClásico   EDT
+ITALIAN ZEST           100000 Hombres   Dolce & Gabbana   125 ml   Cítrico AromáticoDía    Moderada   Caliente   Limón, Bergamota, MaderaModerno   EDT
+LIGHT BLUE            100000 Hombres   Dolce & Gabbana   100 ml   Fresco AcuáticoDía    Suave   Caliente   Manzana, Bambú, AlmizcleClásico   EDT
+L ́IMPERATRICE         100000 Mujeres   Dolce & Gabbana   100 ml   Floral FrutalDía    Suave   Caliente   Sandia, Frambuesa, AlmizcleModerno   EDT
+----------------Page (1) Break----------------
+Nombre         Precio normal Categorías  Marca       Tamaño   Familia OlfativaOcasión   Intensidad  Clima   Notas PrincipalesPopularidad Tipo
+BLACK             100000 Hombres   Ferrari      125 ml   Amaderado AromáticoDía    Moderada   Todo clima  Bergamota, Cedro, CueroModerno   EDT
+SCUDERIA RED           100000 Hombres   Ferrari      125 ml   Amaderado AromáticoNoche   Moderada   Todo clima  Bergamota, Rosa, MaderaModerno   EDT
+SI               100000 Mujeres   Giorgio Armani    100 ml   Floral OrientalNoche   Intensa   Frío    Rosa, Vainilla, CedroClásico   EDP
+ARMANI CODE FEMME         100000 Mujeres   Giorgio Armani    100 ml   Floral AcuáticoDía    Intensa   Frío    Jazmín, Almendra, VainillaClásico   EDP
+ACQUA DI GIO           100000 Hombres   Giorgio Armani    100 ml   Floral OrientalNoche   Moderada   Caliente   Bergamota, Neroli, CedroClásico   EDT
+ACQUA DI GIOIA          100000 Mujeres   Giorgio Armani    100 ml   Amaderado AromáticoTodo Ocasión Moderada   Caliente   Limón, Jazmín, CedroModerno   EDP
+ARMANI CODE           120000 Hombres   Giorgio Armani    125 ml   Fresco AcuáticoDía    Muy Intensa Frío    Bergamota, Guayaco, VainillaClásico   EDP
+ACQUA DI GIO PROFUMO        100000 Hombres   Giorgio Armani    100 ml   Fresco AcuáticoDía    Intensa   Todo clima  Bergamota, Incienso, CedroModerno   EDP
+ACQUA DI GIO PROFUMO        100000 Hombres   Giorgio Armani    100 ml   Fresco AcuáticoDía    Intensa   Todo clima  Bergamota, Incienso, CedroModerno   EDP
+BLUE LABEL            100000 Hombres   Givenchy      100 ml   Fresco AromáticoDía    Suave   Todo clima  Bergamota, Pomelo, MaderaClásico   EDT
+GENTLEMAN            100000 Hombres   Givenchy      100 ml   Amaderado EspeciadoNoche   Intensa   Frío    Iris, Vetiver, VainillaModerno   EDP
+GUCCI GUILTY           100000 Hombres   Gucci       100 ml   Oriental AmaderadoNoche   Intensa   Frío    Mandarina, Cuero, AlmizcleModerno   EDP
+BOSS TONIC            120000 Hombres   Hugo Boss     100 ml   Aromático FougereTodo Ocasión Muy Intensa Frío    Cedro, Vetiver, LimónClásico   EDP
+The Scent Woman          120000 Mujeres   Hugo Boss     100 ml   Floral OrientalTodo Ocasión Muy Intensa Frío    Jengibre, Osmanto, CueroModerno   EDP
+BOSS              100000 Hombres   Hugo Boss     100 ml   Aromático FougereTodo Ocasión Moderada   Todo clima  Manzana, Cedro, SándaloClásico   EDT
+BOSS UNLIMITED          100000 Hombres   Hugo Boss     100 ml   Aromático FougereTodo Ocasión Moderada   Todo clima  Cedro, Vetiver, AlmizcleClásico   EDT
+BOSS NIGHT            100000 Hombres   Hugo Boss     100 ml   Aromático FougereNoche   Intensa   Frío    Menta, Cedro, MaderaModerno   EDT
+HUGO RED             100000 Hombres   Hugo Boss     125 ml   Fresco AromáticoDía    Moderada   Todo clima  Manzana, Rosa silvestre, CedroModerno   EDT
+JUST DIFFERENT          100000 Hombres   Hugo Boss     125 ml   Fresco AromáticoTodo Ocasión Moderada   Todo clima  Bergamota, Menta, CedroModerno   EDT
+HUGO MEN             100000 Hombres   Hugo Boss     125 ml   Fresco AromáticoDía    Moderada   Caliente   Menta, Manzana, CedroClásico   EDT
+HUGO ICED            100000 Hombres   Hugo Boss     120 ml   Fresco AromáticoDía    Suave   Caliente   Menta, Bergamota, MaderaModerno   EDT
+HUGO DARK BLUE          100000 Hombres   Hugo Boss     100 ml   Fresco AromáticoDía    Moderada   Caliente   Bergamota, Madera, AlmizcleModerno   EDT
+THE SCENT            100000 Hombres   Hugo Boss     100 ml   Oriental EspeciadoNoche   Intensa   Frío    Jengibre, Cuero, AlmizcleModerno   EDT
+BOSS IN MOTION          100000 Hombres   Hugo Boss     90 ml   Amaderado AromáticoTodo Ocasión Moderada   Todo clima  Cedro, Almizcle, BergamotaClásico   EDT
+IL FEMME             100000 Unisex   Ilmin       30 ml   Floral FrutalTodo Ocasión Intensa   Todo clima  Rosa, Sándalo, VainillaModerno   EDP
+IL ROSO             80000Mujeres   Ilmin       30 ml   Floral FrutalTodo Ocasión Intensa   Frío    Rosa, Incienso, SándaloModerno   EDP
+IL KAKUNO            100000 Unisex   Ilmin       30 ml   Floral AromáticoTodo Ocasión Moderada   Todo clima  Jazmín, Vainilla, AlmizcleModerno   EDP
+LE'AU DI'SSEY          100000 Hombres   Issey Miyake     125 ml   Fresco AcuáticoDía    Suave   Caliente   Loto, Almizcle, RosaClásico   EDT
+SUPER MAJURE           100000 Hombres   Issey Miyake     120 ml   Fresco AcuáticoDía    Moderada   Caliente   Bergamota, Madera, AlmizcleModerno   EDT
+NUIT              100000 Hombres   Issey Miyake     120 ml   Oriental EspeciadoNoche   Intensa   Frío    Cardamomo, Cedro, InciensoModerno   EDP
+L'EAU D'ISSEY          100000 Mujeres   Issey Miyake     100 ml   Floral AcuáticoDía    Suave   Caliente   Bergamota, Nenúfar, AlmizcleClásico   EDT
+LE MALE             100000 Hombres   Jean Paul Gaultier  125 ml   Oriental EspeciadoNoche   Muy Intensa Frío    Lavanda, Vainilla, TonkaClásico   EDT
+SCANDAL             100000 Mujeres   Jean Paul Gaultier  100 ml   Floral OrientalNoche   Intensa   Frío    Naranja, Jazmín, MielModerno   EDP
+LE BEAU             100000 Hombres   Jean Paul Gaultier  125 ml   Fresco AromáticoDía    Moderada   Caliente   Coco, Bergamota, CedroModerno   EDT
+FLOWER             100000 Mujeres   Kenzo       100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Magnolia, Amapola, AlmizcleClásico   EDP
+ROUGE             130000 Hombres   Lacoste      100 ml   Aromático FougereDía    Moderada   Todo clima  Bergamota, Rosa, CedroModerno   EDT
+Touch Of Pink          130000 Mujeres   Lacoste      100 ml   Floral FrutalTodo Ocasión Suave   Todo clima  Bergamota, Rosa, SándaloClásico   EDT
+LACOSTE BLEU           100000 Hombres   Lacoste      100 ml   Fresco AcuáticoDía    Suave   Caliente   Bergamota, Enebro, CedroModerno   EDT
+LACOSTE BLANC          100000 Hombres   Lacoste      100 ml   Fresco AcuáticoDía    Suave   Caliente   Lima, Bergamota, AlmizcleModerno   EDT
+LACOSTE NOIR           100000 Hombres   Lacoste      100 ml   Amaderado AromáticoNoche   Intensa   Frío    Cedro, Almizcle, InciensoModerno   EDT
+LACOSTE JAUNE          100000 Hombres   Lacoste      100 ml   Fresco AromáticoDía    Moderada   Caliente   Bergamota, Madera, AlmizcleModerno   EDT
+LACOSTE RED           100000 Hombres   Lacoste      100 ml   Fresco AromáticoDía    Moderada   Todo clima  Bergamota, Cedro, AlmizcleClásico   EDT
+----------------Page (2) Break----------------
+Nombre         Precio normal Categorías  Marca       Tamaño   Familia OlfativaOcasión   Intensidad  Clima   Notas PrincipalesPopularidad Tipo
+LACOSTE ENERGIZED         100000 Hombres   Lacoste      100 ml   Floral FrutalDía    Moderada   Caliente   Lima, Menta, CedroModerno   EDT
+LACOSTE ESSENTIAL         100000 Hombres   Lacoste      100 ml   Floral FrutalDía    Moderada   Todo clima  Bergamota, Vetiver, CedroClásico   EDT
+LACOSTE NATURAL          100000 Mujeres   Lacoste      100 ml   Floral FrutalDía    Suave   Todo clima  Bergamota, Almizcle, CedroModerno   EDT
+LACOSTE ELEGANT          100000 Mujeres   Lacoste      100 ml   Floral OrientalNoche   Suave   Frío    Rosa, Sándalo, AlmizcleModerno   EDT
+LACOSTE SPARKLING         100000 Mujeres   Lacoste      100 ml   Oriental AmaderadoNoche   Suave   Caliente   Limón, Rosa, AlmizcleModerno   EDT
+LAVIE EST BELLA          100000 Mujeres   Lancome      100 ml   Oriental AmaderadoNoche   Intensa   Todo clima  Iris, Lavanda, VainillaClásico   EDP
+YARA              100000 Mujeres   Lattafa      100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Rosa, Oud, AlmizcleTendencia  EDP
+HONOR & GLORY          100000 Unisex   Lattafa      100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Oud, Madera, AmbarTendencia  EDP
+BADEE AL OUD AMETHYST       100000 Unisex   Lattafa      100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Oud, Rosa, AlmizcleTendencia  EDP
+OUD FOR GLORY          100000 Unisex   Lattafa      100 ml   Oriental EspeciadoNoche   Muy Intensa Caliente   Oud, Cedro, AmbarTendencia  EDP
+ASAD              100000 Hombres   Lattafa      100 ml   Oriental EspeciadoNoche   Muy Intensa Caliente   Cuero, Oud, AmbarTendencia  EDP
+SUBLIME             100000 Unisex   Lattafa      100 ml   Amaderado SandalosoTodo Ocasión Intensa   Todo clima  Oud, Sándalo, VainillaTendencia  EDP
+SANTAL 33            100000 Unisex   Le Labo      100 ml   Floral FrutalDía    Intensa   Todo clima  Sándalo, Cedro, IrisTendencia  EDP
+DAISY DAZE            100000 Mujeres   Marc Jacobs     50 ml   Floral FrutalDía    Suave   Caliente   Maracuyá, Flor de saúco, AlmizcleModerno   EDT
+DAISY SPRING           100000 Mujeres   Marc Jacobs     50 ml   Floral OrientalNoche   Suave   Caliente   Bergamota, Jazmín, AlmizcleModerno   EDT
+DECADENCE            100000 Mujeres   Marc Jacobs     100 ml   Aromático FougereTodo Ocasión Intensa   Frío    Ciruela, Iris, VetiverModerno   EDP
+LEGEND             100000 Hombres   Mont Blanc     100 ml   Fresco AromáticoDía    Moderada   Todo clima  Bergamota, Cedro, AlmizcleClásico   EDT
+LEGEND SPIRIT          100000 Hombres   Mont Blanc     100 ml   Fresco AromáticoDía    Suave   Caliente   Bergamota, Pomelo, AlmizcleModerno   EDT
+EXPLORER             100000 Hombres   Mont Blanc     100 ml   Amaderado AromáticoTodo Ocasión Intensa   Frío    Bergamota, Vetiver, SándaloModerno   EDP
+EMBLEM             100000 Hombres   Mont Blanc     100 ml   Fumat OrientalNoche   Intensa   Frío    Cardamomo, Cedro, CueroModerno   EDP
+STARRY NIGHTS          100000 Unisex   Montale      100 ml   Oriental EspeciadoNoche   Muy Intensa Frío    Rosa, Oud, AmbarModerno   EDP
+INTENSE CAFE           100000 Unisex   Montale      100 ml   Floral AlmizcladoTodo Ocasión Muy Intensa Frío    Café, Rosa, VainillaModerno   EDP
+ROSES MUSK            100000 Mujeres   Montale      100 ml   Floral AlmizcladoTodo Ocasión Intensa   Todo clima  Rosa, Almizcle, SándaloModerno   EDP
+ARABIANS             100000 Unisex   Montale      100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Rosa, Oud, AmbarModerno   EDP
+ARABIANS TONKA          100000 Unisex   Montale      100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Rosa, Tonka, AmbarModerno   EDP
+TOY 2             100000 Mujeres   Moschino      100 ml   Floral FrutalDía    Suave   Todo clima  Pera, Rosa, AlmizcleModerno   EDT
+TOY BOY             100000 Hombres   Moschino      100 ml   Oriental EspeciadoNoche   Intensa   Frío    Naranja amarga, Cuero, VainillaModerno   EDP
+TOY 2 BUBBLEGUM          100000 Mujeres   Moschino      100 ml   Floral FrutalDía    Suave   Caliente   Algodón de azúcar, Miel, VainillaModerno   EDT
+AMBER ROUGE           100000 Mujeres   Orientica     100 ml   Floral OrientalNoche   Muy Intensa Caliente   Ambar, Rosa, VainillaTendencia  EDP
+OUD SAFFRON           100000 Unisex   Orientica     100 ml   Oriental EspeciadoNoche   Muy Intensa Caliente   Oud, Azafrán, AmbarTendencia  EDP
+ROYAL BLEU            100000 Unisex   Orientica     100 ml   Oriental AmaderadoNoche   Intensa   Frío    Bergamota, Cedro, AlmizcleTendencia  EDP
+ROYAL AMBER           100000 Unisex   Orientica     100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Ambar, Vainilla, AlmizcleTendencia  EDP
+VELVET GOLD           100000 Mujeres   Orientica     100 ml   Oriental AmaderadoNoche   Muy Intensa Caliente   Ambar, Rosa, MaderaTendencia  EDP
+AMBER NOIR            100000 Unisex   Orientica     100 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Ambar, Cedro, CueroTendencia  EDP
+Invictus             100000 Hombres   Paco Rabanne     100 ml   Fresco AromáticoDía    Moderada   Caliente   Pomelo, Laurel, CedroClásico   EDT
+Lady Million           100000 Mujeres   Paco Rabanne     80 ml   Floral OrientalNoche   Intensa   Todo clima  Naranja, Rosa, MielClásico   EDP
+Invictus Legend          100000 Hombres   Paco Rabanne     100 ml   Fresco AromáticoTodo Ocasión Intensa   Todo clima  Pomelo, Cedro, InciensoModerno   EDP
+INVICTUS VICTORY ELIXIR       100000 Hombres   Paco Rabanne     100 ml   Fresco AromáticoDía    Muy Intensa Frío    Pomelo, Ambar, CueroTendencia  Parfum
+INVICTUS ONYX          100000 Hombres   Paco Rabanne     100 ml   Fresco AromáticoDía    Intensa   Frío    Cedro, Vetiver, CueroModerno   EDT
+INVICTUS VICTORY          100000 Hombres   Paco Rabanne     100 ml   Fresco AromáticoDía    Intensa   Todo clima  Menta, Cedro, AlmizcleModerno   EDT
+BLACK XS             100000 Hombres   Paco Rabanne     100 ml   Amaderado AromáticoNoche   Intensa   Frío    Cuero, Cedro, TonkaModerno   EDT
+PURE XS             100000 Hombres   Paco Rabanne     100 ml   Amaderado EspeciadoTodo Ocasión Intensa   Frío    Jengibre, Cuero, VainillaModerno   EDP
+----------------Page (3) Break----------------
+Nombre         Precio normal Categorías  Marca       Tamaño   Familia OlfativaOcasión   Intensidad  Clima   Notas PrincipalesPopularidad Tipo
+BLACK XS L'ECES          100000 Hombres   Paco Rabanne     100 ml   Aromático EspeciadoTodo Ocasión Moderada   Todo clima  Bergamota, Cuero, AlmizcleModerno   EDT
+BLACKXS L'APHRODISIAQUE       100000 Hombres   Paco Rabanne     100 ml   Amaderado EspeciadoNoche   Intensa   Frío    Cuero, Vainilla, AlmizcleModerno   EDP
+BLACK XS             100000 Hombres   Paco Rabanne     100 ml   Amaderado EspeciadoNoche   Intensa   Frío    Cedro, Cuero, AlmizcleModerno   EDT
+ONE MILLION           100000 Hombres   Paco Rabanne     100 ml   Oriental EspeciadoNoche   Muy Intensa Frío    Mandarina, Canela, CueroClásico   EDT
+ONE MILLION LUCKY         100000 Hombres   Paco Rabanne     100 ml   Oriental AmaderadoNoche   Intensa   Todo clima  Mandarina, Cedro, AlmizcleModerno   EDT
+ONE MILLION ROYAL         100000 Hombres   Paco Rabanne     100 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Mandarina, Cuero, AmbarModerno   Parfum
+ONE MILLION PRIVE         100000 Hombres   Paco Rabanne     100 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Canela, Cardamomo, CueroModerno   EDP
+FAME               80000Mujeres   Paco Rabanne     80 ml   Floral FrutalTodo Ocasión Intensa   Todo clima  Naranja, Rosa, SándaloTendencia  EDP
+PHANTOM             120000 Hombres   Paco Rabanne     150 ml   Aromático FrutalNoche   Intensa   Frío    Lavanda, Vainilla, CedroTendencia  EDT
+LADY MILLION LUCKY         80000Mujeres   Paco Rabanne     80 ml   Floral FrutalDía    Intensa   Todo clima  Naranja, Rosa, AlmizcleModerno   EDP
+OLYMPEA             80000Mujeres   Paco Rabanne     80 ml   Floral AlmizcladoTodo Ocasión Intensa   Todo clima  Sal marina, Jazmín, VainillaModerno   EDP
+OLYMPEA BLOSSOM          80000Mujeres   Paco Rabanne     80 ml   Floral AlmizcladoDía    Moderada   Caliente   Naranja, Jazmín, AlmizcleModerno   EDT
+PURE XS             80000Mujeres   Paco Rabanne     80 ml   Oriental EspeciadoNoche   Intensa   Frío    Jengibre, Vainilla, CueroModerno   EDP
+BLACK XS             80000Mujeres   Paco Rabanne     80 ml   Amaderado EspeciadoTodo Ocasión Moderada   Todo clima  Bergamota, Rosa, AlmizcleModerno   EDT
+LAYTON ROYAL ESSENCE        100000 Unisex   Parfums de Marly   125 ml   Amaderado EspeciadoNoche   Muy Intensa Frío    Bergamota, Lavanda, VainillaTendencia  Parfum
+KALAN             100000 Unisex   Parfums de Marly   125 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Bergamota, Cedro, AmbarTendencia  EDP
+HEIRESS             100000 Mujeres   Paris Hilton     100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Manzana, Jazmín, SándaloClásico   EDP
+MEN              100000 Hombres   Paris Hilton     100 ml   Fresco AromáticoDía    Moderada   Caliente   Bergamota, Cedro, AlmizcleClásico   EDT
+PARIS HILTON           100000 Mujeres   Paris Hilton     100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Frambuesa, Jazmín, VainillaClásico   EDP
+CAN CAN             100000 Mujeres   Paris Hilton     100 ml   Floral OrientalNoche   Intensa   Frío    Ciruela, Rosa, VainillaModerno   EDP
+360 WOMEN            100000 Mujeres   Perry Ellis     100 ml   Floral FrutalDía    Moderada   Todo clima  Bergamota, Rosa, AlmizcleModerno   EDT
+360 MEN             100000 Hombres   Perry Ellis     100 ml   Fresco AcuáticoDía    Moderada   Todo clima  Bergamota, Cedro, AlmizcleModerno   EDT
+RALPH             100000 Mujeres   Ralph Lauren     100 ml   Floral FrutalDía    Suave   Caliente   Mandarina, Rosa, AlmizcleClásico   EDT
+POLO BLACK            120000 Hombres   Ralph Lauren     125 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Vetiver, Cedro, AlmizcleClásico   EDT
+POLO RED             100000 Hombres   Ralph Lauren     125 ml   Aromático FrutalTodo Ocasión Intensa   Todo clima  Naranja, Cedro, AlmizcleModerno   EDT
+POLO BLUE            100000 Hombres   Ralph Lauren     125 ml   Fresco AcuáticoDía    Moderada   Caliente   Melón, Cedro, AlmizcleClásico   EDT
+BRIGHT CRYSTAL          100000 Mujeres   Versace      90 ml   Floral AlmizcladoTodo Ocasión Moderada   Todo clima  Granada, Loto, AlmizcleClásico   EDT
+DYLAN BLUE            100000 Hombres   Versace      100 ml   Fresco AcuáticoDía    Intensa   Frío    Pomelo, Higo, CedroModerno   EDP
+DYLAN BLUE FEMME          100000 Mujeres   Versace      100 ml   Floral FrutalTodo Ocasión Moderada   Todo clima  Jazmín, Limón, AlmizcleModerno   EDP
+DYLAN PURPLE           100000 Mujeres   Versace      100 ml   Floral OrientalNoche   Intensa   Frío    Violeta, Rosa, CedroModerno   EDP
+EAU FRAICHE           100000 Hombres   Versace      100 ml   Fresco CítricoDía    Suave   Caliente   Limón, Bergamota, AlmizcleClásico   EDT
+EROS              100000 Hombres   Versace      100 ml   Fresco AromáticoTodo Ocasión Muy Intensa Frío    Menta, Vainilla, TonkaModerno   EDT
+FLEME             100000 Hombres   Versace      100 ml   Oriental AmaderadoNoche   Muy Intensa Frío    Oud, Cuero, AmbarTendencia  EDP
+YELLOW DIAMOND           80000Mujeres   Versace      90 ml   Floral FrutalDía    Moderada   Caliente   Limón, Jazmín, AlmizcleClásico   EDT
+SWISS ARMY            100000 Hombres   Victorinox Swiss Army 100 ml   Fresco AromáticoDía    Moderada   Todo clima  Bergamota, Cedro, AlmizcleClásico   EDT
+Y               100000 Hombres   Yves Saint Laurent  100 ml   Fresco AromáticoTodo Ocasión Intensa   Todo clima  Bergamota, Salvia, CedroModerno   EDP
+LIBRE              80000Mujeres   Yves Saint Laurent  90 ml   Floral AmaderadoNoche   Muy Intensa Frío    Lavanda, Naranja, CedroTendencia  EDP
+----------------Page (4) Break----------------
