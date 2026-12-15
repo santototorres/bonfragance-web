@@ -101,6 +101,35 @@
                 <input type="number" id="m-compare-price" placeholder="Opcional" class="w-full border border-gray-300 p-2 text-sm outline-none focus:border-black rounded-sm"/>
               </div>
             </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Precios por Volumen (COP unitario según cantidad)</label>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <span class="block text-[9px] uppercase tracking-wider text-gray-400 mb-0.5">2+ uds (`price_2`)</span>
+                  <input type="number" min="0" step="1" id="m-price-2" placeholder="Opcional" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-black rounded-sm"/>
+                </div>
+                <div>
+                  <span class="block text-[9px] uppercase tracking-wider text-gray-400 mb-0.5">3+ uds (`price_3`)</span>
+                  <input type="number" min="0" step="1" id="m-price-3" placeholder="Opcional" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-black rounded-sm"/>
+                </div>
+                <div>
+                  <span class="block text-[9px] uppercase tracking-wider text-gray-400 mb-0.5">4+ uds (`price_4`)</span>
+                  <input type="number" min="0" step="1" id="m-price-4" placeholder="Opcional" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-black rounded-sm"/>
+                </div>
+                <div>
+                  <span class="block text-[9px] uppercase tracking-wider text-gray-400 mb-0.5">6+ uds (`price_6`)</span>
+                  <input type="number" min="0" step="1" id="m-price-6" placeholder="Opcional" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-black rounded-sm"/>
+                </div>
+                <div>
+                  <span class="block text-[9px] uppercase tracking-wider text-gray-400 mb-0.5">12+ uds (`price_12`)</span>
+                  <input type="number" min="0" step="1" id="m-price-12" placeholder="Opcional" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-black rounded-sm"/>
+                </div>
+                <div>
+                  <span class="block text-[9px] uppercase tracking-wider text-gray-400 mb-0.5">30+ uds (`price_30`)</span>
+                  <input type="number" min="0" step="1" id="m-price-30" placeholder="Opcional" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-black rounded-sm"/>
+                </div>
+              </div>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Visibilidad</label>
@@ -414,6 +443,9 @@
       document.getElementById('m-slug').value = p.slug || '';
       document.getElementById('m-price').value = p.price || 0;
       document.getElementById('m-compare-price').value = p.compare_at_price || '';
+      [2, 3, 4, 6, 12, 30].forEach(tier => {
+        document.getElementById(`m-price-${tier}`).value = p[`price_${tier}`] ?? '';
+      });
       document.getElementById('m-description').value = p.description || '';
       document.getElementById('m-visible').value = (p.is_visible !== undefined ? p.is_visible : p.isActive) ? 'true' : 'false';
       document.getElementById('m-out-of-stock').value = p.is_out_of_stock ? 'true' : 'false';
@@ -541,6 +573,12 @@
           slug: document.getElementById('m-slug').value.trim(),
           price: parseInt(document.getElementById('m-price').value, 10),
           compare_at_price: compareVal ? parseInt(compareVal, 10) : null,
+          price_2: document.getElementById('m-price-2').value.trim() ? parseInt(document.getElementById('m-price-2').value.trim(), 10) : null,
+          price_3: document.getElementById('m-price-3').value.trim() ? parseInt(document.getElementById('m-price-3').value.trim(), 10) : null,
+          price_4: document.getElementById('m-price-4').value.trim() ? parseInt(document.getElementById('m-price-4').value.trim(), 10) : null,
+          price_6: document.getElementById('m-price-6').value.trim() ? parseInt(document.getElementById('m-price-6').value.trim(), 10) : null,
+          price_12: document.getElementById('m-price-12').value.trim() ? parseInt(document.getElementById('m-price-12').value.trim(), 10) : null,
+          price_30: document.getElementById('m-price-30').value.trim() ? parseInt(document.getElementById('m-price-30').value.trim(), 10) : null,
           description: document.getElementById('m-description').value.trim(),
           is_visible: isVisible,
           isActive: isVisible,

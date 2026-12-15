@@ -71,6 +71,20 @@ router.get('/products', async (req, res) => {
   }
 });
 
+const VOLUME_PRICE_FIELDS = ['price_2', 'price_3', 'price_4', 'price_6', 'price_12', 'price_30'];
+
+function validateVolumePrices(body) {
+  for (const field of VOLUME_PRICE_FIELDS) {
+    const val = body[field];
+    if (val === undefined || val === null || String(val).trim() === '') continue;
+    const num = Number(val);
+    if (!Number.isInteger(num) || num < 0) {
+      return `El campo ${field} debe ser un entero mayor o igual a 0.`;
+    }
+  }
+  return null;
+}
+
 // POST /api/admin/products — Create product (v2 + legacy fields)
 router.post('/products', async (req, res) => {
   try {
@@ -87,6 +101,10 @@ router.post('/products', async (req, res) => {
     }
     if (compare_at_price !== undefined && compare_at_price !== null && compare_at_price !== '' && (isNaN(compare_at_price) || Number(compare_at_price) < 0)) {
       return res.status(400).json({ success: false, error: 'Precio anterior inválido.' });
+    }
+    const volErr = validateVolumePrices(req.body);
+    if (volErr) {
+      return res.status(400).json({ success: false, error: volErr });
     }
     if (slug !== undefined && slug !== null && String(slug).trim() !== '') {
       const slugClean = String(slug).trim().toLowerCase();
@@ -124,6 +142,11 @@ router.put('/products/:id', async (req, res) => {
     const compareAt = req.body.compare_at_price;
     if (compareAt !== undefined && compareAt !== null && compareAt !== '' && (isNaN(compareAt) || Number(compareAt) < 0)) {
       return res.status(400).json({ success: false, error: 'Precio anterior inválido.' });
+    }
+
+    const volErr = validateVolumePrices(req.body);
+    if (volErr) {
+      return res.status(400).json({ success: false, error: volErr });
     }
 
     if (req.body.slug !== undefined && req.body.slug !== null && String(req.body.slug).trim() !== '') {

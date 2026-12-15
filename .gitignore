@@ -8,3 +8,5 @@ node_modules/
 public/productos/
 tmp/
 !.env.example
+!migrations/
+!migrations/*.sql
