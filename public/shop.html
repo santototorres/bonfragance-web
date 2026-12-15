@@ -93,120 +93,67 @@
     </div>
   </header>
 
-  <main class="w-full max-w-[1400px] mx-auto pt-36 md:pt-32 pb-20 px-4 md:px-12 flex flex-col md:flex-row gap-10">
+  <main class="w-full max-w-[1400px] mx-auto pt-36 md:pt-32 pb-20 px-4 md:px-12">
 
-    <!-- Cabecera móvil filtros -->
-    <div class="md:hidden w-full flex items-center justify-between border-b border-gray-100 pb-4">
+    <!-- Cabecera catálogo -->
+    <div class="flex items-end justify-between border-b border-gray-100 pb-4 mb-2">
       <div>
-        <h1 class="font-display text-3xl tracking-widest uppercase">Catálogo</h1>
-        <p class="text-[10px] tracking-widest uppercase opacity-60 mt-1"><span id="mobile-header-count">0</span> fragancias</p>
+        <h1 class="font-display text-3xl md:text-4xl tracking-widest uppercase">El Catálogo</h1>
+        <p class="text-[11px] tracking-widest uppercase opacity-60 mt-1"><span id="product-count">0</span> fragancias encontradas</p>
       </div>
-      <button id="filter-toggle" class="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest border border-gray-200 px-4 py-2.5 hover:bg-gray-100 transition-colors rounded-sm">
+      <button id="filter-toggle" class="md:hidden flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest border border-gray-200 px-4 py-2.5 hover:bg-gray-100 transition-colors rounded-sm">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
         Filtros
       </button>
     </div>
 
-    <!-- Sidebar / Drawer de Filtros (sticky en desktop) -->
-    <aside id="filters-sidebar" class="fixed inset-y-0 left-0 w-[85%] sm:w-[320px] bg-bf-white shadow-2xl transform -translate-x-full transition-transform duration-300 z-50 flex flex-col md:sticky md:top-24 md:self-start md:w-64 md:translate-x-0 md:bg-transparent md:shadow-none md:z-10 md:max-h-[calc(100vh-7rem)] overflow-y-auto p-6 md:p-0 shrink-0">
-      <div class="md:hidden flex justify-between items-center pb-5 mb-5 border-b border-gray-100">
-        <h2 class="text-sm tracking-widest uppercase font-semibold">Filtros</h2>
-        <button id="filter-close" aria-label="Cerrar filtros" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
-      </div>
-
-      <h3 class="hidden md:block font-display tracking-[0.2em] font-bold text-sm mb-6 uppercase border-b border-gray-200 pb-2">Filtrar Catálogo</h3>
-
-      <div class="flex-1 overflow-y-auto md:pr-1 pb-8 space-y-6">
-        <!-- Grupo 1: Categoría / Género (category) -->
-        <div>
-          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Categoría / Género</p>
-          <input type="search" id="search-category" placeholder="Buscar categoría..." aria-label="Buscar categoría o género" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
-          <div id="filter-categorias" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
-          <button type="button" id="toggle-categorias" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
-        </div>
-
-        <!-- Grupo 2: Perfil Olfativo (family) -->
-        <div>
-          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Perfil Olfativo</p>
-          <input type="search" id="search-family" placeholder="Buscar perfil..." aria-label="Buscar perfil olfativo" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
-          <div id="filter-familias" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
-          <button type="button" id="toggle-familias" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
-        </div>
-
-        <!-- Grupo 3: Tamaño (size) -->
-        <div>
-          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Tamaño</p>
-          <input type="search" id="search-size" placeholder="Buscar tamaño..." aria-label="Buscar tamaño" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
-          <div id="filter-tamanos" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
-          <button type="button" id="toggle-tamanos" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
-        </div>
-
-        <!-- Grupo 4: Ocasión (occasion) -->
-        <div>
-          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Ocasión</p>
-          <input type="search" id="search-occasion" placeholder="Buscar ocasión..." aria-label="Buscar ocasión" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
-          <div id="filter-ocasiones" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
-          <button type="button" id="toggle-ocasiones" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
-        </div>
-
-        <!-- Grupo 5: Intensidad (intensity) -->
-        <div>
-          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Intensidad</p>
-          <input type="search" id="search-intensity" placeholder="Buscar intensidad..." aria-label="Buscar intensidad" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
-          <div id="filter-intensidad" class="flex flex-col gap-2 text-[11px] tracking-wider"></div>
-          <button type="button" id="toggle-intensidad" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
-        </div>
-
-        <!-- Grupo 6: Notas Olfativas (notes) -->
-        <div>
-          <p class="text-[10px] font-semibold tracking-widest uppercase mb-2 opacity-70">Notas Olfativas</p>
-          <input type="search" id="search-notes" placeholder="Buscar nota..." aria-label="Buscar nota olfativa" class="w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
-          <div id="filter-notas" class="flex flex-col gap-3 text-[11px] tracking-wider"></div>
-          <button type="button" id="toggle-notas" class="hidden mt-2 text-[10px] uppercase tracking-widest font-semibold text-bf-red hover:opacity-70">Ver más</button>
-        </div>
-
-        <button id="reset-filters" class="pt-2 text-[10px] font-semibold tracking-widest uppercase underline opacity-60 hover:opacity-100 transition-opacity w-full text-left">
+    <!-- Barra de filtros sticky horizontal en desktop -->
+    <div id="sticky-filter-bar" class="hidden md:block sticky top-[76px] lg:top-[84px] z-30 bg-bf-white/95 backdrop-blur-md border-b border-gray-100 py-3 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="desktop-filter-bar" class="flex flex-wrap items-center gap-2"></div>
+        <button id="reset-filters" class="text-[10px] font-semibold tracking-widest uppercase underline opacity-60 hover:opacity-100 transition-opacity">
           Limpiar filtros
         </button>
       </div>
+    </div>
 
-      <div class="md:hidden border-t pt-4 bg-bf-white sticky bottom-0 z-20">
+    <!-- Chips de filtros aplicados -->
+    <div id="active-filters-bar" class="hidden py-3 mb-4 flex flex-wrap items-center gap-2">
+      <div id="active-filters-chips" class="flex flex-wrap gap-2"></div>
+      <button id="clear-chips-btn" class="text-[10px] uppercase tracking-widest font-semibold underline opacity-60 hover:opacity-100 ml-2">Limpiar filtros</button>
+    </div>
+
+    <!-- Grid de Productos: 4 desktop, 3 laptop, 2 tablet, 1 móvil -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 mt-4" id="shop-grid">
+      <div class="col-span-full py-12 text-center uppercase text-xs tracking-widest text-gray-400">Cargando catálogo...</div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div id="empty-state" class="hidden py-20 text-center border border-gray-100 bg-bf-vapor px-6 mt-4">
+      <p class="font-display text-lg tracking-widest uppercase mb-2">Sin resultados</p>
+      <p class="text-xs tracking-wider opacity-60 mb-6">No encontramos fragancias que coincidan con tu búsqueda o filtros aplicados.</p>
+      <button id="empty-reset-btn" class="bg-bf-black text-bf-white px-8 py-3 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
+        Limpiar filtros
+      </button>
+    </div>
+
+    <!-- Drawer de Filtros (solo móvil) -->
+    <aside id="filters-sidebar" class="fixed inset-y-0 left-0 w-[85%] sm:w-[320px] bg-bf-white shadow-2xl transform -translate-x-full transition-transform duration-300 z-50 flex flex-col md:hidden p-6">
+      <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-100">
+        <h2 class="text-sm tracking-widest uppercase font-semibold">Filtros</h2>
+        <button id="filter-close" aria-label="Cerrar filtros" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
+      </div>
+      <div id="mobile-filter-groups" class="flex-1 overflow-y-auto space-y-6 pb-6"></div>
+      <div class="border-t pt-4 bg-bf-white space-y-2">
+        <button id="mobile-reset-btn" class="w-full border border-gray-300 py-2.5 text-[10px] tracking-widest uppercase font-semibold hover:bg-gray-50">
+          Limpiar filtros
+        </button>
         <button id="apply-filters-mobile" class="w-full bg-bf-black text-bf-white py-3.5 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
           Ver Productos (<span id="mobile-filter-count">0</span>)
         </button>
       </div>
     </aside>
-
     <div id="filter-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
-
-    <!-- Grid de Productos -->
-    <div class="flex-1 min-w-0">
-      <div class="hidden md:flex items-end justify-between mb-6 border-b border-gray-100 pb-4">
-        <div>
-          <h1 class="font-display text-4xl tracking-widest uppercase">El Catálogo</h1>
-          <p class="text-xs tracking-widest uppercase opacity-60 mt-2"><span id="product-count">0</span> fragancias encontradas</p>
-        </div>
-      </div>
-
-      <!-- Chips de filtros aplicados -->
-      <div id="active-filters-bar" class="hidden mb-6 flex flex-wrap items-center gap-2">
-        <div id="active-filters-chips" class="flex flex-wrap gap-2"></div>
-        <button id="clear-chips-btn" class="text-[10px] uppercase tracking-widest font-semibold underline opacity-60 hover:opacity-100 ml-2">Limpiar filtros</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-x-8 md:gap-y-12" id="shop-grid">
-        <div class="col-span-full py-12 text-center uppercase text-xs tracking-widest text-gray-400">Cargando catálogo...</div>
-      </div>
-
-      <!-- Estado vacío -->
-      <div id="empty-state" class="hidden py-20 text-center border border-gray-100 bg-bf-vapor px-6">
-        <p class="font-display text-lg tracking-widest uppercase mb-2">Sin resultados</p>
-        <p class="text-xs tracking-wider opacity-60 mb-6">No encontramos fragancias que coincidan con tu búsqueda o filtros aplicados.</p>
-        <button id="empty-reset-btn" class="bg-bf-black text-bf-white px-8 py-3 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
-          Limpiar filtros
-        </button>
-      </div>
-    </div>
   </main>
 
   <!-- Footer -->
