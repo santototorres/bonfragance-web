@@ -1,6 +1,7 @@
 /**
  * Bon Fragance — main.js
- * Catálogo, búsqueda en vivo, filtros con chips, lightbox multi-imagen y carrito con precios por volumen.
+ * Catálogo, buscador con dropdown (debounce 200ms + teclado), filtros (Perfil Olfativo y Notas),
+ * lightbox multi-imagen y carrito con precios por volumen.
  */
 
 'use strict';
@@ -15,13 +16,27 @@ const WHATSAPP_NUMBER = '573163358519';
 
 let activeFilters = {
   search: '',
-  categorias: '',
   familias: [],
-  tamanos: '',
-  ocasiones: '',
-  intensidad: '',
   notas: []
 };
+
+let filterUIState = {
+  familySearch: '',
+  notesSearch: '',
+  showAllFamilies: false,
+  showAllNotes: false,
+  allFamilies: [],
+  allNotes: []
+};
+
+const NOTE_GROUPS = [
+  { key: 'Cítricas', words: ['bergamota', 'limón', 'limon', 'lima', 'mandarina', 'naranja', 'naranja amarga', 'pomelo', 'citrico', 'cítrico', 'yuzu'] },
+  { key: 'Florales', words: ['rosa', 'rosa silvestre', 'jazmín', 'jazmin', 'violeta', 'iris', 'freesia', 'magnolia', 'amapola', 'flor de loto', 'loto', 'flor de saúco', 'nenúfar', 'neroli', 'osmanto', 'ylang', 'lirio', 'peonía', 'nardo', 'aldehídos'] },
+  { key: 'Amaderadas', words: ['cedro', 'sándalo', 'sandalo', 'vetiver', 'oud', 'madera', 'guayaco', 'abedul', 'musgo', 'bambú', 'pachulí', 'cobaña'] },
+  { key: 'Orientales', words: ['ámbar', 'ambar', 'vainilla', 'incienso', 'cuero', 'tonka', 'almizcle', 'almizcle marino', 'almizcle negro', 'miel', 'café', 'cafe', 'canela', 'cardamomo', 'especias', 'pimienta', 'jengibre', 'tabaco', 'caramelo', 'cacao', 'pralinés', 'algodón de azúcar', 'cupcake'] },
+  { key: 'Frutales', words: ['frambuesa', 'pera', 'manzana', 'kiwi', 'lichi', 'litchi', 'ciruela', 'durazno', 'frutos del bosque', 'granada', 'grosella', 'higo', 'maracuyá', 'melón', 'mora', 'piña', 'sandia', 'sandía', 'coco', 'vino tinto'] },
+  { key: 'Aromáticas', words: ['lavanda', 'menta', 'salvia', 'enebro', 'laurel', 'té verde', 'te verde', 'marino', 'sal marina'] }
+];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -47,14 +62,12 @@ function parseNotesField(val) {
   return [];
 }
 
-function getProductAllNotes(p) {
-  const combined = [
-    ...parseNotesField(p.top_notes),
-    ...parseNotesField(p.heart_notes),
-    ...parseNotesField(p.base_notes),
-    ...parseNotesField(p.notes)
-  ];
-  return [...new Set(combined)];
+function getNoteCategory(note) {
+  const lower = String(note || '').toLowerCase().trim();
+  for (const g of NOTE_GROUPS) {
+    if (g.words.includes(lower)) return g.key;
+  }
+  return 'Otras';
 }
 
 function getEffectiveUnitPrice(product, qty) {
@@ -80,10 +93,7 @@ function formatCOP(amount) {
 }
 
 function normalizeProduct(p) {
-  const top = parseNotesField(p.top_notes);
-  const heart = parseNotesField(p.heart_notes);
-  const base = parseNotesField(p.base_notes);
-  const legacy = parseNotesField(p.notes);
+  const notes = parseNotesField(p.notes);
 
   let images = Array.isArray(p.images) ? p.images.filter(i => i && i.url) : [];
   if (images.length === 0 && p.image) {
@@ -102,12 +112,18 @@ function normalizeProduct(p) {
     price_30: p.price_30 ? Number(p.price_30) : null,
     is_visible: p.is_visible !== undefined ? !!p.is_visible : p.isActive !== false,
     is_out_of_stock: !!p.is_out_of_stock,
-    top_notes: top,
-    heart_notes: heart,
-    base_notes: base,
-    notes: legacy,
+    notes,
     images
   };
+}
+
+function matchesSearchQuery(p, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return true;
+  const matchName = (p.name || '').toLowerCase().includes(q);
+  const matchBrand = (p.brand || '').toLowerCase().includes(q);
+  const matchNotes = (p.notes || []).join(' ').toLowerCase().includes(q);
+  return matchName || matchBrand || matchNotes;
 }
 
 // ── Fetch from API ────────────────────────────────────────────────────────────
@@ -145,24 +161,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     const resetAll = () => {
-      activeFilters = {
-        search: '',
-        categorias: '',
-        familias: [],
-        tamanos: '',
-        ocasiones: '',
-        intensidad: '',
-        notas: []
-      };
-      ['filter-categorias', 'filter-tamanos', 'filter-ocasiones', 'filter-intensidad'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      document.querySelectorAll('.filter-cb').forEach(cb => { cb.checked = false; });
+      activeFilters = { search: '', familias: [], notas: [] };
+      filterUIState.familySearch = '';
+      filterUIState.notesSearch = '';
+      const sf = document.getElementById('search-family');
+      const sn = document.getElementById('search-notes');
+      if (sf) sf.value = '';
+      if (sn) sn.value = '';
       const sDesktop = document.getElementById('search-input');
       const sMobile = document.getElementById('search-input-mobile');
       if (sDesktop) sDesktop.value = '';
       if (sMobile) sMobile.value = '';
+      renderFamilyFilter();
+      renderNotesFilter();
       applyFiltersAndRender();
     };
 
@@ -191,90 +202,306 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-// ── Search ────────────────────────────────────────────────────────────────────
+// ── Search with 200ms Debounce, Dropdown & Keyboard Nav ───────────────────────
 
 function initSearch() {
-  const sDesktop = document.getElementById('search-input');
-  const sMobile = document.getElementById('search-input-mobile');
+  const pairs = [
+    { input: document.getElementById('search-input'), dropdown: document.getElementById('search-dropdown'), box: document.getElementById('search-box-desktop') },
+    { input: document.getElementById('search-input-mobile'), dropdown: document.getElementById('search-dropdown-mobile'), box: document.getElementById('search-box-mobile') }
+  ].filter(p => p.input && p.dropdown);
 
-  const handleSearch = (val, source) => {
-    activeFilters.search = val.trim();
-    if (source !== sDesktop && sDesktop) sDesktop.value = val;
-    if (source !== sMobile && sMobile) sMobile.value = val;
-    applyFiltersAndRender();
+  let debounceTimer = null;
+
+  const hideAllDropdowns = () => {
+    pairs.forEach(p => p.dropdown.classList.add('hidden'));
   };
 
-  if (sDesktop) sDesktop.addEventListener('input', e => handleSearch(e.target.value, sDesktop));
-  if (sMobile) sMobile.addEventListener('input', e => handleSearch(e.target.value, sMobile));
+  const renderDropdown = (pair, query) => {
+    const q = query.trim();
+    if (!q) {
+      pair.dropdown.classList.add('hidden');
+      pair.dropdown.innerHTML = '';
+      return;
+    }
+
+    const matches = allProducts.filter(p => matchesSearchQuery(p, q));
+    const topMatches = matches.slice(0, 6);
+    pair.activeIndex = -1;
+
+    if (matches.length === 0) {
+      pair.dropdown.innerHTML = `
+        <div class="p-4 text-center text-xs text-gray-500">
+          No se encontraron fragancias para "${escHtml(q)}".
+        </div>
+      `;
+      pair.dropdown.classList.remove('hidden');
+      return;
+    }
+
+    pair.dropdown.innerHTML = `
+      <div class="divide-y divide-gray-100">
+        ${topMatches.map((p, idx) => {
+          const thumb = p.image || (p.images[0] && p.images[0].url) || '/logos/Bon Fragance cuadrado oscuro.png';
+          return `
+            <button type="button" data-idx="${idx}" data-id="${escHtml(p.id)}" class="search-suggestion w-full flex items-center gap-3 p-3 text-left hover:bg-bf-vapor transition-colors">
+              <div class="w-10 h-10 bg-bf-vapor flex-shrink-0 flex items-center justify-center p-1">
+                <img src="${escHtml(thumb)}" alt="${escHtml(p.name)}" class="w-full h-full object-contain mix-blend-multiply" onerror="this.src='/logos/Bon Fragance cuadrado oscuro.png'"/>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-[10px] font-display uppercase tracking-widest opacity-60 truncate">${escHtml(p.brand)}</p>
+                <p class="text-xs font-semibold uppercase tracking-wider truncate">${escHtml(p.name)}</p>
+              </div>
+              <span class="text-xs font-semibold text-bf-red whitespace-nowrap">${formatCOP(p.price)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      <button type="button" class="search-view-all w-full py-2.5 px-3 bg-bf-vapor border-t border-gray-200 text-[10px] uppercase tracking-widest font-semibold text-center hover:bg-gray-100 transition-colors">
+        Ver todos los resultados (${matches.length})
+      </button>
+    `;
+
+    pair.dropdown.querySelectorAll('.search-suggestion').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prod = allProducts.find(x => x.id === btn.dataset.id);
+        hideAllDropdowns();
+        if (prod) window.openLightbox(prod);
+      });
+    });
+
+    const viewAllBtn = pair.dropdown.querySelector('.search-view-all');
+    if (viewAllBtn) {
+      viewAllBtn.addEventListener('click', () => {
+        hideAllDropdowns();
+        const cat = document.getElementById('catalogo');
+        if (cat) cat.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    pair.dropdown.classList.remove('hidden');
+  };
+
+  pairs.forEach(pair => {
+    pair.activeIndex = -1;
+
+    pair.input.addEventListener('input', e => {
+      const val = e.target.value;
+      pairs.forEach(other => {
+        if (other !== pair) other.input.value = val;
+      });
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        activeFilters.search = val.trim();
+        applyFiltersAndRender();
+        renderDropdown(pair, val);
+      }, 200);
+    });
+
+    pair.input.addEventListener('focus', () => {
+      if (pair.input.value.trim()) renderDropdown(pair, pair.input.value);
+    });
+
+    pair.input.addEventListener('keydown', e => {
+      const items = Array.from(pair.dropdown.querySelectorAll('.search-suggestion'));
+      if (e.key === 'Escape') {
+        hideAllDropdowns();
+        return;
+      }
+      if (pair.dropdown.classList.contains('hidden') || items.length === 0) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const cat = document.getElementById('catalogo');
+          if (cat) cat.scrollIntoView({ behavior: 'smooth' });
+        }
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        pair.activeIndex = (pair.activeIndex + 1) % items.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        pair.activeIndex = (pair.activeIndex - 1 + items.length) % items.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (pair.activeIndex >= 0 && items[pair.activeIndex]) {
+          items[pair.activeIndex].click();
+        } else {
+          hideAllDropdowns();
+          const cat = document.getElementById('catalogo');
+          if (cat) cat.scrollIntoView({ behavior: 'smooth' });
+        }
+        return;
+      } else {
+        return;
+      }
+
+      items.forEach((el, idx) => {
+        el.classList.toggle('bg-bf-vapor', idx === pair.activeIndex);
+      });
+      if (items[pair.activeIndex]) items[pair.activeIndex].scrollIntoView({ block: 'nearest' });
+    });
+  });
+
+  document.addEventListener('click', e => {
+    const clickedInside = pairs.some(p => p.box && p.box.contains(e.target));
+    if (!clickedInside) hideAllDropdowns();
+  });
 }
 
-// ── Filters ───────────────────────────────────────────────────────────────────
+// ── Filters (Perfil Olfativo & Notas Olfativas) ───────────────────────────────
 
 function initFilters() {
-  const catSet = new Set();
   const famSet = new Set();
-  const sizeSet = new Set();
-  const occSet = new Set();
-  const intSet = new Set();
   const notesSet = new Set();
 
   allProducts.forEach(p => {
-    if (p.category) catSet.add(p.category);
-    if (p.family) famSet.add(p.family);
-    if (p.size) sizeSet.add(p.size);
-    if (p.occasion) occSet.add(p.occasion);
-    if (p.intensity) intSet.add(p.intensity);
-    getProductAllNotes(p).forEach(n => notesSet.add(n));
+    if (p.family && p.family !== 'Otro') famSet.add(p.family.trim());
+    (p.notes || []).forEach(n => { if (n) notesSet.add(n.trim()); });
   });
 
-  const populateSelect = (set, elmId) => {
-    const el = document.getElementById(elmId);
-    if (!el) return;
-    Array.from(set).sort().forEach(val => {
-      const opt = document.createElement('option');
-      opt.value = val;
-      opt.text = val;
-      el.appendChild(opt);
+  filterUIState.allFamilies = Array.from(famSet).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+  filterUIState.allNotes = Array.from(notesSet).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+  const searchFam = document.getElementById('search-family');
+  const searchNotes = document.getElementById('search-notes');
+  const toggleFam = document.getElementById('toggle-familias');
+  const toggleNotes = document.getElementById('toggle-notas');
+
+  if (searchFam) {
+    searchFam.addEventListener('input', e => {
+      filterUIState.familySearch = e.target.value.trim().toLowerCase();
+      renderFamilyFilter();
     });
-  };
-
-  populateSelect(catSet, 'filter-categorias');
-  populateSelect(sizeSet, 'filter-tamanos');
-  populateSelect(occSet, 'filter-ocasiones');
-  populateSelect(intSet, 'filter-intensidad');
-
-  const generateCheckbox = (val, filterType, containerId) => {
-    if (!val || val === 'Otro') return;
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    const label = document.createElement('label');
-    label.className = 'flex items-center gap-2 cursor-pointer transition-colors hover:opacity-70';
-    label.innerHTML = `<input type="checkbox" value="${escHtml(val)}" class="filter-cb accent-bf-black" data-type="${filterType}"> <span>${escHtml(val)}</span>`;
-    container.appendChild(label);
-  };
-
-  Array.from(famSet).sort().forEach(f => generateCheckbox(f, 'familias', 'filter-familias'));
-  Array.from(notesSet).sort().forEach(n => generateCheckbox(n, 'notas', 'filter-notas'));
-
-  const bindSelect = (id, stateKey) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('change', e => {
-      activeFilters[stateKey] = e.target.value;
-      applyFiltersAndRender();
+  }
+  if (searchNotes) {
+    searchNotes.addEventListener('input', e => {
+      filterUIState.notesSearch = e.target.value.trim().toLowerCase();
+      renderNotesFilter();
     });
-  };
-  bindSelect('filter-categorias', 'categorias');
-  bindSelect('filter-tamanos', 'tamanos');
-  bindSelect('filter-ocasiones', 'ocasiones');
-  bindSelect('filter-intensidad', 'intensidad');
+  }
+  if (toggleFam) {
+    toggleFam.addEventListener('click', () => {
+      filterUIState.showAllFamilies = !filterUIState.showAllFamilies;
+      renderFamilyFilter();
+    });
+  }
+  if (toggleNotes) {
+    toggleNotes.addEventListener('click', () => {
+      filterUIState.showAllNotes = !filterUIState.showAllNotes;
+      renderNotesFilter();
+    });
+  }
 
-  document.querySelectorAll('.filter-cb').forEach(cb => {
+  renderFamilyFilter();
+  renderNotesFilter();
+}
+
+function renderFamilyFilter() {
+  const container = document.getElementById('filter-familias');
+  const toggleBtn = document.getElementById('toggle-familias');
+  if (!container) return;
+
+  const q = filterUIState.familySearch;
+  const matching = filterUIState.allFamilies.filter(f => !q || f.toLowerCase().includes(q));
+  const shouldTruncate = !q && !filterUIState.showAllFamilies && matching.length > 8;
+  const visible = shouldTruncate ? matching.slice(0, 8) : matching;
+
+  if (visible.length === 0) {
+    container.innerHTML = '<p class="text-[10px] opacity-50">Sin coincidencias</p>';
+  } else {
+    container.innerHTML = visible.map(f => {
+      const checked = activeFilters.familias.includes(f) ? 'checked' : '';
+      return `
+        <label class="flex items-center gap-2 cursor-pointer transition-colors hover:opacity-70">
+          <input type="checkbox" value="${escHtml(f)}" ${checked} class="filter-cb accent-bf-black" data-type="familias">
+          <span>${escHtml(f)}</span>
+        </label>
+      `;
+    }).join('');
+  }
+
+  if (toggleBtn) {
+    if (!q && matching.length > 8) {
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = filterUIState.showAllFamilies ? 'Ver menos' : `Ver más (${matching.length - 8})`;
+    } else {
+      toggleBtn.classList.add('hidden');
+    }
+  }
+
+  bindFilterCheckboxes(container);
+}
+
+function renderNotesFilter() {
+  const container = document.getElementById('filter-notas');
+  const toggleBtn = document.getElementById('toggle-notas');
+  if (!container) return;
+
+  const q = filterUIState.notesSearch;
+  const matching = filterUIState.allNotes.filter(n => !q || n.toLowerCase().includes(q));
+  const shouldTruncate = !q && !filterUIState.showAllNotes && matching.length > 8;
+
+  // Group alphabetically inside each olfactory note category
+  const groupOrder = ['Cítricas', 'Florales', 'Amaderadas', 'Orientales', 'Frutales', 'Aromáticas', 'Otras'];
+  const grouped = new Map();
+  groupOrder.forEach(g => grouped.set(g, []));
+  matching.forEach(n => {
+    grouped.get(getNoteCategory(n)).push(n);
+  });
+
+  // Flatten up to 8 items when truncated, keeping group structure
+  let remaining = shouldTruncate ? 8 : Infinity;
+  let html = '';
+
+  for (const groupName of groupOrder) {
+    const items = grouped.get(groupName);
+    if (!items || items.length === 0) continue;
+    if (remaining <= 0) break;
+
+    const slice = items.slice(0, remaining);
+    remaining -= slice.length;
+
+    html += `
+      <div>
+        <p class="text-[9px] uppercase tracking-widest font-bold opacity-45 mb-1.5">${escHtml(groupName)}</p>
+        <div class="flex flex-col gap-1.5 pl-1">
+          ${slice.map(n => {
+            const checked = activeFilters.notas.includes(n) ? 'checked' : '';
+            return `
+              <label class="flex items-center gap-2 cursor-pointer transition-colors hover:opacity-70">
+                <input type="checkbox" value="${escHtml(n)}" ${checked} class="filter-cb accent-bf-black" data-type="notas">
+                <span>${escHtml(n)}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html || '<p class="text-[10px] opacity-50">Sin coincidencias</p>';
+
+  if (toggleBtn) {
+    if (!q && matching.length > 8) {
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = filterUIState.showAllNotes ? 'Ver menos' : `Ver más (${matching.length - 8})`;
+    } else {
+      toggleBtn.classList.add('hidden');
+    }
+  }
+
+  bindFilterCheckboxes(container);
+}
+
+function bindFilterCheckboxes(scope) {
+  scope.querySelectorAll('.filter-cb').forEach(cb => {
     cb.addEventListener('change', e => {
       const type = e.target.dataset.type;
+      const val = e.target.value;
       if (e.target.checked) {
-        if (!activeFilters[type].includes(e.target.value)) activeFilters[type].push(e.target.value);
+        if (!activeFilters[type].includes(val)) activeFilters[type].push(val);
       } else {
-        activeFilters[type] = activeFilters[type].filter(v => v !== e.target.value);
+        activeFilters[type] = activeFilters[type].filter(v => v !== val);
       }
       applyFiltersAndRender();
     });
@@ -288,10 +515,6 @@ function renderActiveFilterChips() {
 
   const chips = [];
   if (activeFilters.search) chips.push({ key: 'search', value: activeFilters.search, label: `Búsqueda: "${activeFilters.search}"` });
-  if (activeFilters.categorias) chips.push({ key: 'categorias', value: activeFilters.categorias, label: `Categoría: ${activeFilters.categorias}` });
-  if (activeFilters.tamanos) chips.push({ key: 'tamanos', value: activeFilters.tamanos, label: `Tamaño: ${activeFilters.tamanos}` });
-  if (activeFilters.ocasiones) chips.push({ key: 'ocasiones', value: activeFilters.ocasiones, label: `Ocasión: ${activeFilters.ocasiones}` });
-  if (activeFilters.intensidad) chips.push({ key: 'intensidad', value: activeFilters.intensidad, label: `Intensidad: ${activeFilters.intensidad}` });
   activeFilters.familias.forEach(f => chips.push({ key: 'familias', value: f, label: `Perfil: ${f}` }));
   activeFilters.notas.forEach(n => chips.push({ key: 'notas', value: n, label: `Nota: ${n}` }));
 
@@ -319,15 +542,10 @@ function renderActiveFilterChips() {
         const sM = document.getElementById('search-input-mobile');
         if (sD) sD.value = '';
         if (sM) sM.value = '';
-      } else if (key === 'familias' || key === 'notas') {
-        activeFilters[key] = activeFilters[key].filter(v => v !== val);
-        const cb = document.querySelector(`.filter-cb[data-type="${key}"][value="${CSS.escape(val)}"]`);
-        if (cb) cb.checked = false;
       } else {
-        activeFilters[key] = '';
-        const selectMap = { categorias: 'filter-categorias', tamanos: 'filter-tamanos', ocasiones: 'filter-ocasiones', intensidad: 'filter-intensidad' };
-        const sel = document.getElementById(selectMap[key]);
-        if (sel) sel.value = '';
+        activeFilters[key] = activeFilters[key].filter(v => v !== val);
+        if (key === 'familias') renderFamilyFilter();
+        if (key === 'notas') renderNotesFilter();
       }
       applyFiltersAndRender();
     });
@@ -335,24 +553,12 @@ function renderActiveFilterChips() {
 }
 
 function applyFiltersAndRender() {
-  const q = activeFilters.search.toLowerCase();
-
   filteredProducts = allProducts.filter(p => {
     if (!p.is_visible) return false;
-    if (q) {
-      const allNotes = getProductAllNotes(p).join(' ').toLowerCase();
-      const matchName = (p.name || '').toLowerCase().includes(q);
-      const matchBrand = (p.brand || '').toLowerCase().includes(q);
-      const matchNotes = allNotes.includes(q);
-      if (!matchName && !matchBrand && !matchNotes) return false;
-    }
-    if (activeFilters.categorias && activeFilters.categorias !== p.category) return false;
-    if (activeFilters.tamanos && activeFilters.tamanos !== p.size) return false;
-    if (activeFilters.ocasiones && activeFilters.ocasiones !== p.occasion) return false;
-    if (activeFilters.intensidad && activeFilters.intensidad !== p.intensity) return false;
+    if (activeFilters.search && !matchesSearchQuery(p, activeFilters.search)) return false;
     if (activeFilters.familias.length > 0 && !activeFilters.familias.includes(p.family)) return false;
     if (activeFilters.notas.length > 0) {
-      const pNotes = getProductAllNotes(p);
+      const pNotes = p.notes || [];
       if (!pNotes.some(n => activeFilters.notas.includes(n))) return false;
     }
     return true;
@@ -458,9 +664,7 @@ window.openLightbox = function (product) {
     ? product.images
     : [{ url: product.image || '/logos/Bon Fragance cuadrado oscuro.png', alt_text: product.name, is_primary: true }];
 
-  const topNotes = product.top_notes.length > 0 ? product.top_notes : [];
-  const heartNotes = product.heart_notes.length > 0 ? product.heart_notes : (topNotes.length === 0 && product.notes.length > 0 ? product.notes : []);
-  const baseNotes = product.base_notes.length > 0 ? product.base_notes : [];
+  const displayNotes = (product.notes || []).slice(0, 3);
 
   const volumeRows = [
     { qty: 1, price: product.price },
@@ -514,15 +718,22 @@ window.openLightbox = function (product) {
             <div><span class="block opacity-40 mb-0.5">Categoría</span><span class="font-semibold">${escHtml(product.category || '-')}</span></div>
             <div><span class="block opacity-40 mb-0.5">Ocasión</span><span class="font-semibold">${escHtml(product.occasion || '-')}</span></div>
             <div><span class="block opacity-40 mb-0.5">Intensidad</span><span class="font-semibold">${escHtml(product.intensity || '-')}</span></div>
-            <div><span class="block opacity-40 mb-0.5">Familia</span><span class="font-semibold">${escHtml(product.family || '-')}</span></div>
           </div>
 
-          <!-- Pirámide olfativa -->
-          <div class="space-y-3 mb-6">
-            <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50">Pirámide Olfativa</p>
-            ${topNotes.length > 0 ? `<div class="text-xs"><span class="text-[10px] uppercase tracking-widest opacity-50 mr-2">Salida:</span>${topNotes.map(n => `<span class="inline-block bg-bf-vapor border border-gray-100 px-2.5 py-1 text-[10px] uppercase tracking-wider mr-1 mb-1">${escHtml(n)}</span>`).join('')}</div>` : ''}
-            ${heartNotes.length > 0 ? `<div class="text-xs"><span class="text-[10px] uppercase tracking-widest opacity-50 mr-2">Corazón:</span>${heartNotes.map(n => `<span class="inline-block bg-bf-vapor border border-gray-100 px-2.5 py-1 text-[10px] uppercase tracking-wider mr-1 mb-1">${escHtml(n)}</span>`).join('')}</div>` : ''}
-            ${baseNotes.length > 0 ? `<div class="text-xs"><span class="text-[10px] uppercase tracking-widest opacity-50 mr-2">Fondo:</span>${baseNotes.map(n => `<span class="inline-block bg-bf-vapor border border-gray-100 px-2.5 py-1 text-[10px] uppercase tracking-wider mr-1 mb-1">${escHtml(n)}</span>`).join('')}</div>` : ''}
+          <!-- Perfil Olfativo y Notas Olfativas -->
+          <div class="space-y-4 mb-6">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50 mb-1">Perfil Olfativo</p>
+              <p class="text-xs font-semibold uppercase tracking-widest">${escHtml(product.family || '-')}</p>
+            </div>
+            ${displayNotes.length > 0 ? `
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50 mb-2">Notas Olfativas</p>
+                <div class="flex flex-wrap gap-2">
+                  ${displayNotes.map(n => `<span class="bg-bf-vapor border border-gray-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest rounded-sm text-gray-700">${escHtml(n)}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
 
           <!-- Tabla de precios por volumen -->
@@ -576,7 +787,6 @@ window.openLightbox = function (product) {
     </div>
   `;
 
-  // Bind thumbnails
   content.querySelectorAll('.lb-thumb').forEach(btn => {
     btn.addEventListener('click', () => {
       const mainImg = document.getElementById('lb-main-img');
@@ -586,7 +796,6 @@ window.openLightbox = function (product) {
     });
   });
 
-  // Bind qty & add
   let lbQty = 1;
   const qtyEl = document.getElementById('lb-qty-val');
   const minusBtn = document.getElementById('lb-qty-minus');
@@ -630,7 +839,6 @@ window.addToCart = function (product, qty = 1) {
   const existing = cart.find(item => item.id === product.id);
   if (existing) {
     existing.quantity = Math.min(99, existing.quantity + addQty);
-    // Refresh pricing metadata in case catalog updated
     existing.price = product.price;
     existing.price_2 = product.price_2;
     existing.price_3 = product.price_3;
@@ -857,7 +1065,6 @@ function initUI() {
     window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
   }
 
-  // Lightbox events
   const lbModal = document.getElementById('product-lightbox');
   const lbClose = document.getElementById('lightbox-close');
   if (lbClose) lbClose.addEventListener('click', window.closeLightbox);
@@ -870,7 +1077,6 @@ function initUI() {
     if (e.key === 'Escape') window.closeLightbox();
   });
 
-  // Cart drawer
   window.openCart = function () {
     const dr = document.getElementById('cart-drawer');
     const ov = document.getElementById('cart-overlay');
@@ -896,7 +1102,6 @@ function initUI() {
   if (cls) cls.addEventListener('click', closeCart);
   if (ov) ov.addEventListener('click', closeCart);
 
-  // Filters drawer (mobile)
   const filterSidebar = document.getElementById('filters-sidebar');
   const filterOverlay = document.getElementById('filter-overlay');
 

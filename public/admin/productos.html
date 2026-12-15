@@ -217,29 +217,13 @@
               </div>
             </div>
 
-            <!-- Pirámide olfativa: top_notes, heart_notes, base_notes -->
-            <div class="pt-1 space-y-3">
-              <div>
-                <label class="flex justify-between items-end text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
-                  <span>Notas de Salida (top_notes)</span>
-                  <span id="count-top" class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 rounded-sm">0</span>
-                </label>
-                <div id="container-top" class="notes-scroll w-full border border-gray-300 rounded-sm p-2.5 bg-gray-50 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
-              </div>
-              <div>
-                <label class="flex justify-between items-end text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
-                  <span>Notas de Corazón (heart_notes)</span>
-                  <span id="count-heart" class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 rounded-sm">0</span>
-                </label>
-                <div id="container-heart" class="notes-scroll w-full border border-gray-300 rounded-sm p-2.5 bg-gray-50 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
-              </div>
-              <div>
-                <label class="flex justify-between items-end text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
-                  <span>Notas de Fondo (base_notes)</span>
-                  <span id="count-base" class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 rounded-sm">0</span>
-                </label>
-                <div id="container-base" class="notes-scroll w-full border border-gray-300 rounded-sm p-2.5 bg-gray-50 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
-              </div>
+            <!-- Notas Olfativas (máx. 3 en `notes`) -->
+            <div class="pt-1">
+              <label class="flex justify-between items-end text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2 border-b pb-1">
+                <span>Notas Olfativas</span>
+                <span id="notes-counter" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 rounded-sm py-0.5">0 / 3</span>
+              </label>
+              <div id="notes-container" class="notes-scroll w-full border border-gray-300 rounded-sm p-3 bg-gray-50 flex flex-wrap gap-2 max-h-48 overflow-y-auto mt-2"></div>
             </div>
           </div>
         </div>
@@ -298,7 +282,7 @@
       "Sal marina", "Salvia", "Sandia", "Sándalo", "Té verde", "Tonka", "Tuña", "Vainilla", "Vetiver", "Vino tinto", "Violeta", "Ylang"
     ];
 
-    let pyramidNotes = { top: [], heart: [], base: [] };
+    let selectedNotes = [];
 
     function parseJsonArray(val) {
       if (Array.isArray(val)) return val;
@@ -315,29 +299,29 @@
       document.getElementById('m-brand').innerHTML = M_BRANDS.map(b => `<option value="${b}">${b}</option>`).join('');
     }
 
-    function renderPyramidChips() {
-      ['top', 'heart', 'base'].forEach(level => {
-        const selected = pyramidNotes[level];
-        document.getElementById(`count-${level}`).innerText = selected.length;
-        const container = document.getElementById(`container-${level}`);
-        container.innerHTML = M_NOTES.map(note => {
-          const isSelected = selected.includes(note);
-          const cls = isSelected
-            ? 'bg-bf-black text-white border-bf-black font-semibold'
-            : 'bg-white text-gray-700 border-gray-300 hover:border-gray-500';
-          return `<button type="button" onclick="togglePyramidNote('${level}', '${note.replace(/'/g, "\\'")}')" class="text-[10px] px-2.5 py-1 rounded-full border ${cls} transition-colors">${note}</button>`;
-        }).join('');
-      });
+    function renderNotesChips() {
+      const isMaxxed = selectedNotes.length >= 3;
+      document.getElementById('notes-counter').innerText = `${selectedNotes.length} / 3`;
+      const container = document.getElementById('notes-container');
+      container.innerHTML = M_NOTES.map(note => {
+        const isSelected = selectedNotes.includes(note);
+        const isDisabled = isMaxxed && !isSelected;
+        const cls = isSelected
+          ? 'bg-bf-black text-white border-bf-black font-semibold'
+          : isDisabled
+            ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-50'
+            : 'bg-white text-gray-700 border-gray-300 hover:border-gray-500 cursor-pointer';
+        return `<button type="button" ${isDisabled ? 'disabled' : ''} onclick="toggleNote('${note.replace(/'/g, "\\'")}')" class="text-[10px] px-3 py-1.5 rounded-full border ${cls} transition-colors">${note}</button>`;
+      }).join('');
     }
 
-    function togglePyramidNote(level, note) {
-      const list = pyramidNotes[level];
-      if (list.includes(note)) {
-        pyramidNotes[level] = list.filter(n => n !== note);
-      } else {
-        pyramidNotes[level] = [...list, note];
+    function toggleNote(note) {
+      if (selectedNotes.includes(note)) {
+        selectedNotes = selectedNotes.filter(n => n !== note);
+      } else if (selectedNotes.length < 3) {
+        selectedNotes = [...selectedNotes, note];
       }
-      renderPyramidChips();
+      renderNotesChips();
     }
 
     function generateSlugFromForm() {
@@ -464,21 +448,8 @@
       document.getElementById('m-intensity').value = ['Suave', 'Moderada', 'Intensa', 'Muy Intensa'].includes(p.intensity) ? p.intensity : 'Moderada';
       document.getElementById('m-type').value = ['EDP', 'EDT', 'Parfum', 'Extrait'].includes(p.type) ? p.type : 'EDP';
 
-      let top = parseJsonArray(p.top_notes).filter(n => M_NOTES.includes(n));
-      let heart = parseJsonArray(p.heart_notes).filter(n => M_NOTES.includes(n));
-      let base = parseJsonArray(p.base_notes).filter(n => M_NOTES.includes(n));
-
-      // Fallback from legacy `notes` if pyramid fields are still empty
-      if (top.length === 0 && heart.length === 0 && base.length === 0) {
-        const legacy = parseJsonArray(p.notes).filter(n => M_NOTES.includes(n));
-        if (legacy.length >= 1) top = [legacy[0]];
-        if (legacy.length >= 3) heart = [legacy[1]];
-        if (legacy.length === 2) base = [legacy[1]];
-        if (legacy.length >= 3) base = [legacy[2]];
-      }
-
-      pyramidNotes = { top, heart, base };
-      renderPyramidChips();
+      selectedNotes = parseJsonArray(p.notes).filter(n => M_NOTES.includes(n)).slice(0, 3);
+      renderNotesChips();
       renderImagesGallery(p);
 
       document.getElementById('edit-modal').classList.remove('hidden');
@@ -565,7 +536,6 @@
         const isVisible = document.getElementById('m-visible').value === 'true';
         const isOutOfStock = document.getElementById('m-out-of-stock').value === 'true';
         const compareVal = document.getElementById('m-compare-price').value.trim();
-        const combinedLegacyNotes = [...new Set([...pyramidNotes.top, ...pyramidNotes.heart, ...pyramidNotes.base])].slice(0, 6);
 
         const data = {
           name: document.getElementById('m-name').value.trim(),
@@ -589,10 +559,7 @@
           category: document.getElementById('m-category').value,
           occasion: document.getElementById('m-occasion').value,
           intensity: document.getElementById('m-intensity').value,
-          top_notes: pyramidNotes.top,
-          heart_notes: pyramidNotes.heart,
-          base_notes: pyramidNotes.base,
-          notes: JSON.stringify(combinedLegacyNotes)
+          notes: JSON.stringify(selectedNotes)
         };
 
         const res = await fetch(`/api/admin/products/${editingId}`, {
