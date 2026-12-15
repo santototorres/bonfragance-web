@@ -4,22 +4,39 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Create backup on server before deploy
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            mkdir -p /home/ytbnaggkgz/backups
+            TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+            tar -czf "/home/ytbnaggkgz/backups/bonfragance.store-${TIMESTAMP}.tar.gz" -C /home/ytbnaggkgz bonfragance.store
 
       - name: Sync files to production server via rsync
         uses: burnett01/rsync-deployments@7.0.1
         with:
           switches: -avzr --exclude='.git' --exclude='.github' --exclude='.env' --exclude='.env.*' --exclude='node_modules' --exclude='public/productos' --exclude='tmp' --exclude='*.log' --exclude='*.sql' --exclude='*.pdf'
           path: ./
-          remote_path: ${{ secrets.DEPLOY_PATH }}
+          remote_path: /home/ytbnaggkgz/bonfragance.store
           remote_host: ${{ secrets.SSH_HOST }}
           remote_port: ${{ secrets.SSH_PORT }}
           remote_user: ${{ secrets.SSH_USER }}
@@ -33,9 +50,15 @@ jobs:
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            DEPLOY_PATH="${{ secrets.DEPLOY_PATH }}"
             source /home/ytbnaggkgz/nodevenv/bonfragance.store/22/bin/activate
-            cd "$DEPLOY_PATH"
+            cd /home/ytbnaggkgz/bonfragance.store
             npm install --omit=dev
             mkdir -p tmp
             touch tmp/restart.txt
+
+      - name: Verify production site
+        run: |
+          sleep 5
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" https://bonfragance.store)
+          echo "HTTP status: $STATUS"
+          test "$STATUS" = "200"

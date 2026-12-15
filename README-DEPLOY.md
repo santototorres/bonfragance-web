@@ -1,65 +1,40 @@
 # Guía de Despliegue — Bon Fragance (`server/`)
 
-Este repositorio gestiona únicamente el servidor activo de Bon Fragance (`server/`) y su despliegue automatizado mediante **GitHub Actions** hacia cPanel (Phusion Passenger).
+Este repositorio gestiona únicamente el servidor activo de Bon Fragance (`server/`) y su despliegue directo a producción mediante **GitHub Actions** hacia cPanel (Phusion Passenger).
 
 ---
 
-## 1. Flujo de Ramas
+## 1. Flujo de Despliegue
 
-* **`staging`:** Rama de preproducción. Cada `push` a `staging` ejecuta automáticamente `.github/workflows/deploy-staging.yml` usando el environment `staging`.
-* **`main`:** Rama de producción (`bonfragance.store`). Cada `push` a `main` ejecuta `.github/workflows/deploy-production.yml` usando el environment `production`, el cual debe tener **aprobación manual** configurada en GitHub antes de ejecutarse.
-
-Flujo recomendado:
-1. Desarrollar y probar cambios en local o en una rama de trabajo.
-2. Fusionar o subir cambios a `staging` y validar el sitio de pruebas.
-3. Crear un Pull Request de `staging` hacia `main` (o hacer merge local a `main` y `push`).
-4. Aprobar el despliegue manualmente en la pestaña **Actions** de GitHub cuando el environment `production` lo solicite.
+* **`main`:** Rama única de producción (`https://bonfragance.store`).
+* Cada `push` a `main` (o ejecución manual con `workflow_dispatch`) dispara `.github/workflows/deploy-production.yml`, que realiza:
+  1. Checkout del repositorio y configuración de **Node.js 22**.
+  2. Respaldo previo del servidor en `/home/ytbnaggkgz/backups/bonfragance.store-<timestamp>.tar.gz`.
+  3. Copia de archivos mediante `rsync` (sin `--delete`, excluyendo `.git`, `.github`, `.env`, `.env.*`, `node_modules`, `public/productos`, `tmp`, `*.log`, `*.sql` y `*.pdf`).
+  4. Activación de Node 22, ejecución de `npm install --omit=dev` y reinicio de Passenger (`touch tmp/restart.txt`).
+  5. Verificación HTTP (`200`) de `https://bonfragance.store`.
 
 ---
 
-## 2. Configuración en GitHub (Secrets y Environments)
+## 2. Secretos Requeridos en GitHub
 
-### Environments (Settings → Environments)
-1. Crear **`staging`** (despliegue automático al hacer push a `staging`).
-2. Crear **`production`** y activar **Required reviewers** agregando tu usuario de GitHub para exigir aprobación manual antes de desplegar a producción.
-
-### Secrets (Settings → Secrets and variables → Actions)
-Configura estos secretos en el repositorio (o por environment):
+Configura estos secretos en **Settings → Secrets and variables → Actions**:
 
 | Secreto | Descripción | Ejemplo / Valor |
 | :--- | :--- | :--- |
 | `SSH_HOST` | Hostname o IP del servidor cPanel | `bonfragance.store` o IP del servidor |
 | `SSH_USER` | Usuario SSH de cPanel | `ytbnaggkgz` |
 | `SSH_PORT` | Puerto SSH del servidor | `21098` |
-| `SSH_KEY` | Llave privada SSH (PEM/OpenSSH) autorizada en cPanel | Contenido completo de `id_rsa` / `id_ed25519` |
-| `STAGING_PATH` | Ruta absoluta de staging en el servidor | `/home/ytbnaggkgz/staging.bonfragance.store` |
-| `DEPLOY_PATH` | Ruta absoluta de producción en el servidor | `/home/ytbnaggkgz/bonfragance.store` |
-
-> **Nota de seguridad:** Los workflows **no** usan `--delete` en `rsync` y excluyen `.env`, `node_modules`, `public/productos`, `tmp`, `*.log`, `*.sql` y `*.pdf` para no sobrescribir credenciales, imágenes del catálogo ni archivos de otros sitios en el hosting.
+| `SSH_KEY` | Llave privada SSH autorizada en cPanel | Contenido completo de la llave privada |
 
 ---
 
-## 3. Comandos para Probar Staging y Producción
+## 3. Comandos de Despliegue
 
-### Crear y probar `staging`
 ```bash
-# Crear la rama staging a partir de main (solo la primera vez)
-git checkout -b staging
-git push -u origin staging
-```
-
-Para futuros cambios en staging:
-```bash
-git checkout staging
 git add .
 git commit -m "Descripción del cambio"
-git push origin staging
-```
-
-### Desplegar a `main` (Producción)
-```bash
-git checkout main
-git merge staging
 git push origin main
 ```
-Luego ve a **GitHub → Actions → Deploy Production**, revisa el job pendiente y haz clic en **Review deployments → Approve and deploy**.
+
+También puedes lanzar el despliegue manualmente desde **GitHub → Actions → Deploy Production → Run workflow**.
