@@ -117,6 +117,15 @@ function generateId() {
   return 'prod-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
 }
 
+function normalizeText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 async function main() {
   const csvPath = resolveCsvPath();
   if (!fs.existsSync(csvPath)) {
@@ -228,14 +237,83 @@ async function main() {
     const hasCategoryCol = existingCols.has('category');
     const imageNullable = existingCols.get('image') ? existingCols.get('image').Null === 'YES' : true;
 
-    const [existingProducts] = await conn.query('SELECT `id`, `slug` FROM `Product` WHERE `slug` IS NOT NULL');
-    const slugMap = new Map(existingProducts.map(p => [String(p.slug).toLowerCase(), p.id]));
+    const [existingAll] = await conn.query('SELECT `id`, `name`, `brand`, `slug` FROM `Product`');
+    const slugMap = new Map(
+      existingAll
+        .filter(p => p.slug !== null && String(p.slug).trim() !== '')
+        .map(p => [String(p.slug).toLowerCase(), p.id])
+    );
 
     for (const rec of validRecords) {
       if (slugMap.has(rec.slug)) {
         stats.toUpdate++;
       } else {
         stats.toInsert++;
+      }
+    }
+
+    if (IS_DRY_RUN) {
+      console.log(`\n📦 Total actual en Product: ${existingAll.length}`);
+      console.log('\n📋 Primeros 20 productos existentes (id | brand | name | slug):');
+      existingAll.slice(0, 20).forEach((p, idx) => {
+        console.log(`  ${idx + 1}. ${p.id} | ${p.brand || ''} | ${p.name || ''} | ${p.slug ?? 'NULL'}`);
+      });
+
+      const byNormName = new Map();
+      const byNormNameBrand = new Map();
+      for (const p of existingAll) {
+        const nName = normalizeText(p.name);
+        const nBrand = normalizeText(p.brand);
+        if (!byNormName.has(nName)) byNormName.set(nName, []);
+        byNormName.get(nName).push(p);
+
+        const nbKey = `${nName}|||${nBrand}`;
+        if (!byNormNameBrand.has(nbKey)) byNormNameBrand.set(nbKey, []);
+        byNormNameBrand.get(nbKey).push(p);
+      }
+
+      let exactNameMatches = 0;
+      let nameBrandMatches = 0;
+      let existingSlugMatches = 0;
+      const duplicateExamples = [];
+
+      for (const rec of validRecords) {
+        const nName = normalizeText(rec.name);
+        const nBrand = normalizeText(rec.brand);
+        const nbKey = `${nName}|||${nBrand}`;
+
+        const nameHits = byNormName.get(nName) || [];
+        const nbHits = byNormNameBrand.get(nbKey) || [];
+        if (nameHits.length > 0) exactNameMatches++;
+        if (nbHits.length > 0) nameBrandMatches++;
+        if (slugMap.has(rec.slug)) existingSlugMatches++;
+
+        if (nameHits.length > 0 && duplicateExamples.length < 10) {
+          const hit = nbHits[0] || nameHits[0];
+          duplicateExamples.push({
+            csvName: rec.name,
+            csvBrand: rec.brand,
+            csvSlug: rec.slug,
+            dbId: hit.id,
+            dbName: hit.name,
+            dbBrand: hit.brand,
+            dbSlug: hit.slug ?? 'NULL',
+            matchType: nbHits.length > 0 ? 'nombre+marca' : 'solo-nombre'
+          });
+        }
+      }
+
+      console.log('\n🔎 Análisis de duplicados (CSV vs Product):');
+      console.log(`- Coinciden por nombre normalizado exacto: ${exactNameMatches}`);
+      console.log(`- Coinciden por nombre + marca normalizados: ${nameBrandMatches}`);
+      console.log(`- Slugs del CSV que ya existen en BD:      ${existingSlugMatches}`);
+      console.log('\n🧪 Ejemplos de posibles duplicados (hasta 10):');
+      if (duplicateExamples.length === 0) {
+        console.log('  (Sin coincidencias exactas por nombre normalizado)');
+      } else {
+        duplicateExamples.forEach((ex, idx) => {
+          console.log(`  ${idx + 1}. [${ex.matchType}] CSV: "${ex.csvName}" (${ex.csvBrand}) -> BD (${ex.dbId}): "${ex.dbName}" (${ex.dbBrand}) [slug BD: ${ex.dbSlug}]`);
+        });
       }
     }
 
