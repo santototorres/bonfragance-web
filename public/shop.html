@@ -62,12 +62,12 @@
             autocomplete="off"
             placeholder="Buscar perfume, marca o nota..."
             aria-label="Buscar perfume, marca o nota"
-            class="w-full border-b border-gray-300 bg-transparent py-2 pl-2 pr-8 text-xs tracking-wider outline-none focus:border-bf-black placeholder:text-gray-400"
+            class="w-full border border-gray-300 rounded-lg bg-transparent py-2 pl-3 pr-8 text-xs tracking-wider outline-none focus:border-bf-black placeholder:text-gray-400"
           />
-          <svg class="w-4 h-4 absolute right-2 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
           </svg>
-          <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-bf-white text-bf-black border border-gray-200 shadow-2xl z-50 max-h-96 overflow-y-auto"></div>
+          <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-bf-white text-bf-black border border-gray-200 rounded-2xl shadow-2xl z-50 max-h-96 overflow-y-auto"></div>
         </div>
       </div>
 
@@ -87,9 +87,9 @@
         autocomplete="off"
         placeholder="Buscar perfume, marca o nota..."
         aria-label="Buscar perfume, marca o nota"
-        class="w-full border-b border-gray-300 bg-transparent py-1.5 px-2 text-xs tracking-wider outline-none focus:border-bf-black placeholder:text-gray-400"
+        class="w-full border border-gray-300 rounded-lg bg-transparent py-1.5 px-3 text-xs tracking-wider outline-none focus:border-bf-black placeholder:text-gray-400"
       />
-      <div id="search-dropdown-mobile" class="hidden absolute left-0 right-0 top-full mt-2 bg-bf-white text-bf-black border border-gray-200 shadow-2xl z-50 max-h-80 overflow-y-auto"></div>
+      <div id="search-dropdown-mobile" class="hidden absolute left-0 right-0 top-full mt-2 bg-bf-white text-bf-black border border-gray-200 rounded-2xl shadow-2xl z-50 max-h-80 overflow-y-auto"></div>
     </div>
   </header>
 
@@ -98,14 +98,16 @@
     <!-- Cabecera catálogo -->
     <div class="flex items-end justify-between border-b border-gray-100 pb-4 mb-2">
       <div>
-        <h1 class="font-display text-3xl md:text-4xl tracking-widest uppercase">El Catálogo</h1>
+        <h1 class="font-display text-2xl sm:text-3xl md:text-4xl tracking-widest uppercase">El Catálogo</h1>
         <p class="text-[11px] tracking-widest uppercase opacity-60 mt-1"><span id="product-count">0</span> fragancias encontradas</p>
       </div>
-      <button id="filter-toggle" class="md:hidden flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest border border-gray-200 px-4 py-2.5 hover:bg-gray-100 transition-colors rounded-sm">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-        Filtros
+      <button id="mobile-reset-btn" class="md:hidden text-[10px] font-semibold tracking-widest uppercase underline opacity-70 hover:opacity-100 transition-opacity py-1">
+        Limpiar
       </button>
     </div>
+
+    <!-- Filtros en móvil como botones tipo chip (scroll horizontal sin barra visible) -->
+    <div id="mobile-chip-filters" class="md:hidden space-y-3 py-3 border-b border-gray-100 mb-3"></div>
 
     <!-- Barra de filtros sticky horizontal en desktop -->
     <div id="sticky-filter-bar" class="hidden md:block sticky top-[76px] lg:top-[84px] z-30 bg-bf-white/95 backdrop-blur-md border-b border-gray-100 py-3 mb-4">
@@ -123,37 +125,19 @@
       <button id="clear-chips-btn" class="text-[10px] uppercase tracking-widest font-semibold underline opacity-60 hover:opacity-100 ml-2">Limpiar filtros</button>
     </div>
 
-    <!-- Grid de Productos: 4 desktop, 3 laptop, 2 tablet, 1 móvil -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 mt-4" id="shop-grid">
+    <!-- Grid de Productos: 2 móvil, 2 tablet, 3 laptop, 4 desktop -->
+    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 md:gap-6 mt-4" id="shop-grid">
       <div class="col-span-full py-12 text-center uppercase text-xs tracking-widest text-gray-400">Cargando catálogo...</div>
     </div>
 
     <!-- Estado vacío -->
-    <div id="empty-state" class="hidden py-20 text-center border border-gray-100 bg-bf-vapor px-6 mt-4">
+    <div id="empty-state" class="hidden py-20 text-center border border-gray-100 bg-bf-vapor rounded-2xl px-6 mt-4">
       <p class="font-display text-lg tracking-widest uppercase mb-2">Sin resultados</p>
       <p class="text-xs tracking-wider opacity-60 mb-6">No encontramos fragancias que coincidan con tu búsqueda o filtros aplicados.</p>
-      <button id="empty-reset-btn" class="bg-bf-black text-bf-white px-8 py-3 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
+      <button id="empty-reset-btn" class="bg-bf-black text-bf-white px-8 py-3 rounded-xl text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
         Limpiar filtros
       </button>
     </div>
-
-    <!-- Drawer de Filtros (solo móvil) -->
-    <aside id="filters-sidebar" class="fixed inset-y-0 left-0 w-[85%] sm:w-[320px] bg-bf-white shadow-2xl transform -translate-x-full transition-transform duration-300 z-50 flex flex-col md:hidden p-6">
-      <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-100">
-        <h2 class="text-sm tracking-widest uppercase font-semibold">Filtros</h2>
-        <button id="filter-close" aria-label="Cerrar filtros" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
-      </div>
-      <div id="mobile-filter-groups" class="flex-1 overflow-y-auto space-y-6 pb-6"></div>
-      <div class="border-t pt-4 bg-bf-white space-y-2">
-        <button id="mobile-reset-btn" class="w-full border border-gray-300 py-2.5 text-[10px] tracking-widest uppercase font-semibold hover:bg-gray-50">
-          Limpiar filtros
-        </button>
-        <button id="apply-filters-mobile" class="w-full bg-bf-black text-bf-white py-3.5 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
-          Ver Productos (<span id="mobile-filter-count">0</span>)
-        </button>
-      </div>
-    </aside>
-    <div id="filter-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
   </main>
 
   <!-- Footer -->
@@ -172,17 +156,17 @@
   </footer>
 
   <!-- Lightbox de Producto -->
-  <div id="product-lightbox" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[55] hidden flex items-center justify-center md:p-6">
-    <div class="bg-bf-white w-full h-full md:h-auto md:max-h-[92vh] md:max-w-5xl overflow-y-auto relative shadow-2xl">
-      <button id="lightbox-close" aria-label="Cerrar detalle del producto" class="fixed md:absolute top-4 right-4 z-20 w-10 h-10 bg-bf-white/90 border border-gray-200 flex items-center justify-center text-xl hover:bg-bf-black hover:text-bf-white transition-colors">
+  <div id="product-lightbox" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[55] hidden flex items-center justify-center p-2 sm:p-4 md:p-6">
+    <div class="bg-bf-white w-full max-h-[95vh] md:h-auto md:max-h-[92vh] md:max-w-5xl overflow-y-auto overflow-x-hidden relative shadow-2xl rounded-2xl">
+      <button id="lightbox-close" aria-label="Cerrar detalle del producto" class="sticky md:absolute top-3 right-3 ml-auto mr-3 mt-3 md:m-0 z-30 w-9 h-9 rounded-full bg-bf-white/95 border border-gray-200 flex items-center justify-center text-xl hover:bg-bf-black hover:text-bf-white transition-colors">
         &times;
       </button>
-      <div id="lightbox-content" class="p-6 md:p-10"></div>
+      <div id="lightbox-content" class="px-4 pb-5 pt-1 sm:p-6 md:p-10"></div>
     </div>
   </div>
 
   <!-- Cart Drawer -->
-  <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full md:w-[450px] bg-bf-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full md:w-[450px] bg-bf-white shadow-2xl rounded-l-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col overflow-hidden">
     <div class="p-6 border-b border-gray-100 flex justify-between items-center text-bf-black">
       <h2 class="text-sm tracking-widest uppercase font-semibold">Tu Carrito</h2>
       <button id="cart-close" aria-label="Cerrar carrito" class="text-2xl hover:opacity-50 transition-opacity">&times;</button>
@@ -197,7 +181,7 @@
         <span>Total</span>
         <span id="cart-total">$0</span>
       </div>
-      <button onclick="window.checkoutCart()" class="w-full bg-bf-black text-bf-white py-4 text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
+      <button onclick="window.checkoutCart()" class="w-full bg-bf-black text-bf-white py-4 rounded-xl text-xs tracking-widest uppercase font-semibold hover:bg-gray-800 transition-colors">
         Finalizar por WhatsApp
       </button>
     </div>

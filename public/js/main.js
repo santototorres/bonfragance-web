@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (sDesktop) sDesktop.value = '';
       if (sMobile) sMobile.value = '';
       renderDesktopFilterBar();
-      renderMobileFilterGroups();
+      renderMobileChipFilters();
       applyFiltersAndRender();
     };
 
@@ -387,7 +387,7 @@ function initFilters() {
   });
 
   renderDesktopFilterBar();
-  renderMobileFilterGroups();
+  renderMobileChipFilters();
 
   document.addEventListener('click', e => {
     const bar = document.getElementById('desktop-filter-bar');
@@ -460,7 +460,7 @@ function buildGroupOptionsHTML(group) {
 
   return `
     ${group.key === 'notas' ? `<div class="flex justify-between items-center mb-2 text-[10px] uppercase tracking-widest"><span class="opacity-50">Máximo 3</span><span class="font-bold ${activeFilters.notas.length >= 3 ? 'text-bf-red' : 'text-bf-black'}">${activeFilters.notas.length}/3</span></div>` : ''}
-    <input type="search" data-search="${group.key}" value="${escHtml(filterUIState.search[group.key])}" placeholder="Buscar ${escHtml(group.label.toLowerCase())}..." class="filter-inner-search w-full border-b border-gray-200 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
+    <input type="search" data-search="${group.key}" value="${escHtml(filterUIState.search[group.key])}" placeholder="Buscar ${escHtml(group.label.toLowerCase())}..." class="filter-inner-search w-full border border-gray-200 rounded-lg px-2.5 py-1.5 mb-2.5 text-[11px] tracking-wider outline-none focus:border-bf-black bg-transparent" />
     <div class="max-h-56 overflow-y-auto pr-1">
       ${optionsHtml || '<p class="text-[10px] opacity-50 py-1">Sin coincidencias</p>'}
     </div>
@@ -505,7 +505,7 @@ function bindGroupInteractions(container, isDesktop) {
       activeFilters[key] = activeFilters[key] === val ? '' : val;
       if (isDesktop) filterUIState.openDropdown = null;
       renderDesktopFilterBar();
-      renderMobileFilterGroups();
+      renderMobileChipFilters();
       applyFiltersAndRender();
     });
   });
@@ -524,7 +524,7 @@ function bindGroupInteractions(container, isDesktop) {
         activeFilters.notas = activeFilters.notas.filter(n => n !== val);
       }
       renderDesktopFilterBar();
-      renderMobileFilterGroups();
+      renderMobileChipFilters();
       applyFiltersAndRender();
     });
   });
@@ -542,13 +542,13 @@ function renderDesktopFilterBar() {
 
     return `
       <div class="relative">
-        <button type="button" data-dd-toggle="${group.key}" class="dd-btn inline-flex items-center gap-2 px-3.5 py-2 border text-[10px] uppercase tracking-widest font-semibold transition-colors ${hasActive || isOpen ? 'border-bf-black bg-bf-black text-bf-white' : 'border-gray-200 bg-bf-white text-bf-black hover:border-bf-black'}">
+        <button type="button" data-dd-toggle="${group.key}" class="dd-btn inline-flex items-center gap-2 px-4 py-2 border rounded-full text-[10px] uppercase tracking-widest font-semibold transition-colors ${hasActive || isOpen ? 'border-bf-black bg-bf-black text-bf-white' : 'border-gray-200 bg-bf-white text-bf-black hover:border-bf-black'}">
           <span>${escHtml(group.label)}</span>
           ${badgeText ? `<span class="text-[9px] opacity-80 max-w-[90px] truncate">(${escHtml(badgeText)})</span>` : ''}
           <svg class="w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </button>
         ${isOpen ? `
-          <div class="absolute left-0 top-full mt-2 w-64 bg-bf-white border border-gray-200 shadow-2xl p-4 z-40">
+          <div class="absolute left-0 top-full mt-2 w-64 bg-bf-white border border-gray-200 rounded-2xl shadow-2xl p-4 z-40">
             ${buildGroupOptionsHTML(group)}
           </div>
         ` : ''}
@@ -568,18 +568,51 @@ function renderDesktopFilterBar() {
   bindGroupInteractions(bar, true);
 }
 
-function renderMobileFilterGroups() {
-  const container = document.getElementById('mobile-filter-groups');
+function renderMobileChipFilters() {
+  const container = document.getElementById('mobile-chip-filters');
   if (!container) return;
 
-  container.innerHTML = FILTER_GROUPS.map(group => `
-    <div class="border-b border-gray-100 pb-4 last:border-0">
-      <p class="text-[10px] font-bold tracking-widest uppercase mb-2 opacity-75">${escHtml(group.label)}</p>
-      ${buildGroupOptionsHTML(group)}
-    </div>
-  `).join('');
+  const genderPreferred = ['Hombres', 'Mujeres', 'Unisex'];
+  const existingCats = filterUIState.options.category || [];
+  const genderOpts = [
+    ...genderPreferred,
+    ...existingCats.filter(c => !genderPreferred.includes(c))
+  ];
 
-  bindGroupInteractions(container, false);
+  const mobileGroups = [
+    { key: 'category', label: 'Género', options: genderOpts },
+    { key: 'intensity', label: 'Intensidad', options: filterUIState.options.intensity || [] },
+    { key: 'family', label: 'Familia olfativa', options: filterUIState.options.family || [] }
+  ];
+
+  container.innerHTML = mobileGroups
+    .filter(g => g.options.length > 0)
+    .map(g => `
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-widest opacity-60 mb-1.5">${escHtml(g.label)}</p>
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          ${g.options.map(val => {
+            const isActive = activeFilters[g.key] === val;
+            return `
+              <button type="button" data-mchip-key="${g.key}" data-mchip-val="${escHtml(val)}" class="mobile-chip shrink-0 px-4 py-2 text-[11px] uppercase tracking-wider font-semibold rounded-full border transition-colors whitespace-nowrap ${isActive ? 'bg-bf-black text-bf-white border-bf-black' : 'bg-bf-white text-bf-black border-gray-200 hover:border-bf-black'}">
+                ${escHtml(val)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+  container.querySelectorAll('.mobile-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.mchipKey;
+      const val = btn.dataset.mchipVal;
+      activeFilters[key] = activeFilters[key] === val ? '' : val;
+      renderDesktopFilterBar();
+      renderMobileChipFilters();
+      applyFiltersAndRender();
+    });
+  });
 }
 
 function renderActiveFilterChips() {
@@ -604,7 +637,7 @@ function renderActiveFilterChips() {
 
   bar.classList.remove('hidden');
   container.innerHTML = chips.map(c => `
-    <button type="button" data-chip-key="${escHtml(c.key)}" data-chip-val="${escHtml(c.value)}" class="inline-flex items-center gap-1.5 bg-bf-vapor border border-gray-200 px-3 py-1.5 text-[10px] uppercase tracking-widest hover:border-bf-black transition-colors">
+    <button type="button" data-chip-key="${escHtml(c.key)}" data-chip-val="${escHtml(c.value)}" class="inline-flex items-center gap-1.5 bg-bf-vapor border border-gray-200 rounded-full px-3.5 py-1.5 text-[10px] uppercase tracking-widest hover:border-bf-black transition-colors">
       <span>${escHtml(c.label)}</span>
       <span class="font-bold text-xs leading-none">&times;</span>
     </button>
@@ -626,7 +659,7 @@ function renderActiveFilterChips() {
         activeFilters[key] = '';
       }
       renderDesktopFilterBar();
-      renderMobileFilterGroups();
+      renderMobileChipFilters();
       applyFiltersAndRender();
     });
   });
@@ -682,38 +715,38 @@ function loadMoreProducts() {
 
   nextBatch.forEach(prod => {
     const card = document.createElement('article');
-    card.className = 'group flex flex-col border border-gray-100 bg-bf-white fade-in';
+    card.className = 'group flex flex-col border border-gray-100 bg-bf-white rounded-2xl overflow-hidden min-w-0 fade-in';
     const hasCompare = prod.compare_at_price && prod.compare_at_price > prod.price;
     const hasVolume = prod.price_2 && prod.price_2 > 0;
     const imgSrc = prod.image || (prod.images[0] && prod.images[0].url) || '/logos/Bon Fragance cuadrado oscuro.png';
 
     card.innerHTML = `
-      <div class="relative w-full aspect-square overflow-hidden bg-bf-vapor flex items-center justify-center p-4 pb-12 cursor-pointer view-trigger" data-id="${escHtml(prod.id)}">
+      <div class="relative w-full aspect-square overflow-hidden bg-bf-vapor flex items-center justify-center p-2.5 sm:p-4 pb-11 sm:pb-12 cursor-pointer view-trigger" data-id="${escHtml(prod.id)}">
         <img src="${escHtml(imgSrc)}" alt="${escHtml(prod.brand)} ${escHtml(prod.name)}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500 ease-out" onerror="this.src='/logos/Bon Fragance cuadrado oscuro.png'" />
-        ${prod.is_out_of_stock ? '<span class="absolute top-2.5 left-2.5 bg-bf-black text-bf-white text-[9px] uppercase tracking-widest font-semibold px-2 py-0.5 z-10">Agotado</span>' : ''}
+        ${prod.is_out_of_stock ? '<span class="absolute top-2 left-2 bg-bf-black text-bf-white text-[9px] uppercase tracking-widest font-semibold px-2 py-0.5 rounded-full z-10">Agotado</span>' : ''}
 
         <!-- Botones sobre la foto en la parte inferior con degradado oscuro suave -->
-        <div class="absolute inset-x-0 bottom-0 p-2.5 pt-7 bg-gradient-to-t from-black/75 via-black/40 to-transparent z-20 opacity-100 translate-y-0 md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-200">
+        <div class="absolute inset-x-0 bottom-0 p-2 pt-6 bg-gradient-to-t from-black/75 via-black/40 to-transparent z-20 opacity-100 translate-y-0 md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-200">
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" class="bg-bf-white/95 text-bf-black py-2 text-[10px] tracking-widest uppercase font-semibold hover:bg-bf-white transition-colors view-trigger" data-id="${escHtml(prod.id)}">
+            <button type="button" class="bg-bf-white/95 text-bf-black py-1.5 sm:py-2 rounded-xl text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold hover:bg-bf-white transition-colors view-trigger" data-id="${escHtml(prod.id)}">
               Ver
             </button>
             ${prod.is_out_of_stock
-              ? `<button type="button" disabled class="bg-gray-300/90 text-gray-700 py-2 text-[10px] tracking-widest uppercase font-semibold cursor-not-allowed">Agotado</button>`
-              : `<button type="button" class="bg-bf-red text-bf-white py-2 text-[10px] tracking-widest uppercase font-semibold hover:bg-bf-red-light transition-colors add-to-cart" data-id="${escHtml(prod.id)}">Agregar</button>`
+              ? `<button type="button" disabled class="bg-gray-300/90 text-gray-700 py-1.5 sm:py-2 rounded-xl text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold cursor-not-allowed">Agotado</button>`
+              : `<button type="button" class="bg-bf-red text-bf-white py-1.5 sm:py-2 rounded-xl text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold hover:bg-bf-red-light transition-colors add-to-cart" data-id="${escHtml(prod.id)}">Agregar</button>`
             }
           </div>
         </div>
       </div>
-      <div class="p-3 flex-1 flex flex-col justify-between text-center">
+      <div class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between text-center min-w-0">
         <div>
-          <p class="font-display tracking-[0.12em] text-[11px] uppercase text-bf-black truncate">${escHtml(prod.brand)}</p>
-          <h3 class="font-sans text-xs font-semibold tracking-wider mt-0.5 uppercase line-clamp-2 min-h-[30px] cursor-pointer hover:opacity-70 view-trigger" data-id="${escHtml(prod.id)}">${escHtml(prod.name)}</h3>
-          <div class="mt-1.5 flex items-center justify-center gap-2">
-            ${hasCompare ? `<span class="text-[11px] text-gray-400 line-through">${formatCOP(prod.compare_at_price)}</span>` : ''}
-            <span class="text-xs font-semibold tracking-widest text-bf-red">${formatCOP(prod.price)}</span>
+          <p class="font-display tracking-[0.1em] text-[10px] sm:text-[11px] uppercase text-bf-black truncate">${escHtml(prod.brand)}</p>
+          <h3 class="font-sans text-[11px] sm:text-xs font-semibold tracking-wider mt-0.5 uppercase line-clamp-2 min-h-[28px] sm:min-h-[30px] cursor-pointer hover:opacity-70 view-trigger" data-id="${escHtml(prod.id)}">${escHtml(prod.name)}</h3>
+          <div class="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+            ${hasCompare ? `<span class="text-[10px] sm:text-[11px] text-gray-400 line-through">${formatCOP(prod.compare_at_price)}</span>` : ''}
+            <span class="text-xs sm:text-sm font-semibold tracking-wider text-bf-red">${formatCOP(prod.price)}</span>
           </div>
-          ${hasVolume ? '<p class="text-[9px] uppercase tracking-widest text-bf-gold font-semibold mt-1">Lleva 2 y paga menos</p>' : '<p class="text-[9px] mt-1 opacity-0 select-none">-</p>'}
+          ${hasVolume ? '<p class="text-[9px] uppercase tracking-wider text-bf-gold font-semibold mt-1">Lleva 2 y paga menos</p>' : '<p class="text-[9px] mt-1 opacity-0 select-none">-</p>'}
         </div>
       </div>
     `;
@@ -754,31 +787,30 @@ window.openLightbox = function (product) {
 
   const displayNotes = (product.notes || []).slice(0, 3);
 
-  const volumeRows = [
-    { qty: 1, price: product.price },
-    { qty: 2, price: product.price_2 },
-    { qty: 3, price: product.price_3 },
-    { qty: 4, price: product.price_4 },
-    { qty: 6, price: product.price_6 },
-    { qty: 12, price: product.price_12 },
-    { qty: 30, price: product.price_30 }
-  ].filter(r => r.price !== null && r.price !== undefined && Number(r.price) > 0);
+  const qtyOptions = [
+    { qty: 1, title: '1 unidad', priceText: formatCOP(product.price), available: (Number(product.price) || 0) > 0 },
+    { qty: 2, title: '2 unidades', priceText: formatCOP(product.price_2), available: product.price_2 !== null && product.price_2 !== undefined && Number(product.price_2) > 0 },
+    { qty: 3, title: '3 unidades', priceText: formatCOP(product.price_3), available: product.price_3 !== null && product.price_3 !== undefined && Number(product.price_3) > 0 },
+    { qty: 4, title: 'Desde 4', priceText: `${formatCOP(product.price_4)} c/u`, available: product.price_4 !== null && product.price_4 !== undefined && Number(product.price_4) > 0 },
+    { qty: 12, title: 'Desde 12', priceText: `${formatCOP(product.price_12)} c/u`, available: product.price_12 !== null && product.price_12 !== undefined && Number(product.price_12) > 0 },
+    { qty: 30, title: 'Desde 30', priceText: `${formatCOP(product.price_30)} c/u`, available: product.price_30 !== null && product.price_30 !== undefined && Number(product.price_30) > 0 }
+  ].filter(o => o.available);
 
   const hasCompare = product.compare_at_price && product.compare_at_price > product.price;
   const waMsg = encodeURIComponent(`¡Hola! Quisiera consultar disponibilidad de ${product.brand} - ${product.name} (${product.size || ''}).`);
 
   content.innerHTML = `
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 w-full max-w-full">
       <!-- Galería -->
-      <div class="space-y-3">
-        <div class="aspect-square bg-bf-vapor flex items-center justify-center p-6 relative">
+      <div class="space-y-3 min-w-0">
+        <div class="aspect-square bg-bf-vapor rounded-2xl flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
           <img id="lb-main-img" src="${escHtml(images[0].url)}" alt="${escHtml(product.brand)} ${escHtml(product.name)}" class="w-full h-full object-contain mix-blend-multiply" onerror="this.src='/logos/Bon Fragance cuadrado oscuro.png'" />
-          ${product.is_out_of_stock ? '<span class="absolute top-4 left-4 bg-bf-black text-bf-white text-[10px] uppercase tracking-widest font-semibold px-3 py-1">Agotado</span>' : ''}
+          ${product.is_out_of_stock ? '<span class="absolute top-3 left-3 bg-bf-black text-bf-white text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full">Agotado</span>' : ''}
         </div>
         ${images.length > 1 ? `
           <div class="grid grid-cols-5 gap-2">
             ${images.map((img, idx) => `
-              <button type="button" class="lb-thumb aspect-square bg-bf-vapor border ${idx === 0 ? 'border-bf-black' : 'border-gray-200'} p-1.5 hover:border-bf-black transition-colors" data-url="${escHtml(img.url)}">
+              <button type="button" class="lb-thumb aspect-square bg-bf-vapor rounded-xl border ${idx === 0 ? 'border-bf-black' : 'border-gray-200'} p-1.5 hover:border-bf-black transition-colors" data-url="${escHtml(img.url)}">
                 <img src="${escHtml(img.url)}" alt="${escHtml(img.alt_text || product.name)}" class="w-full h-full object-contain mix-blend-multiply" />
               </button>
             `).join('')}
@@ -787,12 +819,12 @@ window.openLightbox = function (product) {
       </div>
 
       <!-- Detalle -->
-      <div class="flex flex-col justify-between space-y-6">
+      <div class="flex flex-col justify-between space-y-5 min-w-0">
         <div>
           <p class="font-display text-xs tracking-[0.2em] uppercase opacity-60">${escHtml(product.brand)}</p>
-          <h2 class="font-display text-2xl md:text-4xl tracking-widest uppercase mt-1 leading-tight">${escHtml(product.name)}</h2>
+          <h2 class="font-display text-xl sm:text-2xl md:text-3xl tracking-widest uppercase mt-1 leading-tight break-words">${escHtml(product.name)}</h2>
 
-          <div class="mt-3 flex items-baseline gap-3">
+          <div class="mt-2.5 flex items-baseline gap-3">
             <span id="lb-unit-price" class="text-2xl font-light tracking-widest text-bf-red">${formatCOP(product.price)}</span>
             ${hasCompare ? `<span class="text-sm text-gray-400 line-through">${formatCOP(product.compare_at_price)}</span>` : ''}
           </div>
@@ -801,10 +833,10 @@ window.openLightbox = function (product) {
             <span id="lb-savings-line" class="hidden ml-2 text-bf-red font-semibold"></span>
           </p>
 
-          ${product.description ? `<p class="text-xs md:text-sm leading-relaxed opacity-80 mt-4">${escHtml(product.description)}</p>` : ''}
+          ${product.description ? `<p class="text-xs md:text-sm leading-relaxed opacity-80 mt-3">${escHtml(product.description)}</p>` : ''}
 
           <!-- Ficha técnica -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-gray-100 py-5 my-5 text-[10px] uppercase tracking-widest">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 border-y border-gray-100 py-4 my-4 text-[10px] uppercase tracking-widest">
             <div><span class="block opacity-40 mb-0.5">Tamaño</span><span class="font-semibold">${escHtml(product.size || '-')}</span></div>
             <div><span class="block opacity-40 mb-0.5">Tipo</span><span class="font-semibold">${escHtml(product.type || '-')}</span></div>
             <div><span class="block opacity-40 mb-0.5">Categoría</span><span class="font-semibold">${escHtml(product.category || '-')}</span></div>
@@ -813,82 +845,55 @@ window.openLightbox = function (product) {
           </div>
 
           <!-- Perfil Olfativo y Notas Olfativas -->
-          <div class="space-y-4 mb-6">
+          <div class="space-y-3 mb-5">
             <div>
               <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50 mb-1">Perfil Olfativo</p>
               <p class="text-xs font-semibold uppercase tracking-widest">${escHtml(product.family || '-')}</p>
             </div>
             ${displayNotes.length > 0 ? `
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50 mb-2">Notas Olfativas</p>
-                <div class="flex flex-wrap gap-2">
-                  ${displayNotes.map(n => `<span class="bg-bf-vapor border border-gray-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest rounded-sm text-gray-700">${escHtml(n)}</span>`).join('')}
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50 mb-1.5">Notas Olfativas</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${displayNotes.map(n => `<span class="bg-bf-vapor border border-gray-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest rounded-full text-gray-700">${escHtml(n)}</span>`).join('')}
                 </div>
               </div>
             ` : ''}
           </div>
 
-          <!-- Tabla de precios por volumen -->
-          ${volumeRows.length > 0 ? `
-            <div class="bg-bf-vapor border border-gray-100 p-4 mb-6">
-              <p class="text-[10px] font-bold uppercase tracking-[0.2em] mb-3">Precios por Volumen</p>
-              <table class="w-full text-xs">
-                <thead>
-                  <tr class="border-b border-gray-200 text-[10px] uppercase tracking-widest opacity-60">
-                    <th class="text-left pb-2">Cantidad</th>
-                    <th class="text-right pb-2">Valor unitario</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${volumeRows.map(r => {
-                    if (r.qty === 1) {
-                      return `
-                        <tr class="border-b border-gray-100 last:border-0">
-                          <td class="py-1.5 font-medium">1 unidad</td>
-                          <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)}</td>
-                        </tr>
-                      `;
-                    }
-                    if (r.qty === 2 || r.qty === 3) {
-                      const perUnit = Math.round(Number(r.price) / r.qty);
-                      return `
-                        <tr class="border-b border-gray-100 last:border-0">
-                          <td class="py-1.5 font-medium">${r.qty} unidades</td>
-                          <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)} total (${formatCOP(perUnit)} c/u)</td>
-                        </tr>
-                      `;
-                    }
-                    return `
-                      <tr class="border-b border-gray-100 last:border-0">
-                        <td class="py-1.5 font-medium">Desde ${r.qty}</td>
-                        <td class="py-1.5 text-right font-semibold text-bf-red">${formatCOP(r.price)} c/u</td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
+          <!-- Elige tu cantidad (grilla de 2 columnas con botones seleccionables) -->
+          ${!product.is_out_of_stock && qtyOptions.length > 0 ? `
+            <div class="bg-bf-vapor border border-gray-100 rounded-2xl p-3.5 sm:p-4 mb-4">
+              <p class="text-[10px] font-bold uppercase tracking-[0.2em] mb-2.5">Elige tu cantidad</p>
+              <div class="grid grid-cols-2 gap-2.5" id="lb-qty-options">
+                ${qtyOptions.map(opt => `
+                  <button type="button" data-tier-qty="${opt.qty}" class="lb-qty-opt rounded-xl border p-2.5 sm:p-3 text-left transition-all ${opt.qty === 1 ? 'border-bf-red bg-bf-red/5' : 'border-gray-200 bg-bf-white hover:border-bf-black'}">
+                    <span class="block text-[10px] uppercase tracking-wider font-semibold text-gray-600">${escHtml(opt.title)}</span>
+                    <span class="block text-xs sm:text-sm font-bold tracking-wider text-bf-black mt-0.5">${escHtml(opt.priceText)}</span>
+                  </button>
+                `).join('')}
+              </div>
               <p class="text-[10px] tracking-wider opacity-70 mt-3">Combina referencias de la misma tarifa para alcanzar el descuento.</p>
             </div>
           ` : ''}
         </div>
 
         <!-- Acción compra / Agotado -->
-        <div>
+        <div class="sticky bottom-0 bg-bf-white pt-3 pb-1 border-t border-gray-100 md:border-0 md:pt-0 md:static z-20">
           ${product.is_out_of_stock ? `
-            <div class="space-y-3">
+            <div class="space-y-2.5">
               <p class="text-xs uppercase tracking-widest font-semibold text-bf-red">Producto actualmente agotado</p>
-              <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}" target="_blank" class="block w-full text-center bg-bf-black text-bf-white py-4 text-xs tracking-[0.2em] uppercase font-semibold hover:bg-gray-800 transition-colors">
+              <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}" target="_blank" class="block w-full text-center bg-bf-black text-bf-white py-3.5 rounded-xl text-xs tracking-[0.2em] uppercase font-semibold hover:bg-gray-800 transition-colors">
                 Consultar por WhatsApp
               </a>
             </div>
           ` : `
-            <div class="flex items-center gap-3">
-              <div class="flex items-center border border-gray-300">
-                <button type="button" id="lb-qty-minus" aria-label="Disminuir cantidad" class="w-10 h-12 text-base hover:bg-gray-100 transition-colors">-</button>
-                <span id="lb-qty-val" class="w-10 text-center text-xs font-semibold">1</span>
-                <button type="button" id="lb-qty-plus" aria-label="Aumentar cantidad" class="w-10 h-12 text-base hover:bg-gray-100 transition-colors">+</button>
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-bf-white">
+                <button type="button" id="lb-qty-minus" aria-label="Disminuir cantidad" class="w-9 h-11 text-base hover:bg-gray-100 transition-colors">-</button>
+                <span id="lb-qty-val" class="w-9 text-center text-xs font-semibold">1</span>
+                <button type="button" id="lb-qty-plus" aria-label="Aumentar cantidad" class="w-9 h-11 text-base hover:bg-gray-100 transition-colors">+</button>
               </div>
-              <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-4 px-3 text-[11px] tracking-[0.12em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
+              <button type="button" id="lb-add-cart" class="flex-1 bg-bf-red text-bf-white py-3.5 px-3 rounded-xl text-[11px] tracking-[0.1em] uppercase font-semibold hover:bg-bf-red-light transition-colors shadow-md">
                 Agregar 1 · Total ${formatCOP(product.price)}
               </button>
             </div>
@@ -915,6 +920,14 @@ window.openLightbox = function (product) {
   const minusBtn = document.getElementById('lb-qty-minus');
   const plusBtn = document.getElementById('lb-qty-plus');
   const addBtn = document.getElementById('lb-add-cart');
+  const tierButtons = Array.from(content.querySelectorAll('.lb-qty-opt'));
+
+  const getActiveTierForQty = (qty) => {
+    if (qty >= 30) return 30;
+    if (qty >= 12) return 12;
+    if (qty >= 4) return 4;
+    return qty;
+  };
 
   const updateLightboxPricing = () => {
     const subtotal = getLineSubtotal(lbQty, product);
@@ -923,7 +936,11 @@ window.openLightbox = function (product) {
     const unitSavings = Math.round(lineSavings / lbQty);
 
     if (qtyEl) qtyEl.textContent = lbQty;
-    if (unitPriceEl) unitPriceEl.textContent = (lbQty >= 4) ? `${formatCOP(unitPrice)} c/u` : formatCOP(unitPrice) + (lbQty > 1 ? ' c/u' : '');
+    if (unitPriceEl) {
+      if (lbQty >= 4) unitPriceEl.textContent = `${formatCOP(unitPrice)} c/u`;
+      else if (lbQty === 2 || lbQty === 3) unitPriceEl.textContent = formatCOP(subtotal);
+      else unitPriceEl.textContent = formatCOP(unitPrice);
+    }
     if (subtotalEl) subtotalEl.textContent = formatCOP(subtotal);
     if (savingsLineEl) {
       if (unitSavings > 0) {
@@ -940,7 +957,24 @@ window.openLightbox = function (product) {
         addBtn.textContent = `Agregar ${lbQty} · Total ${formatCOP(subtotal)}`;
       }
     }
+
+    const activeTier = getActiveTierForQty(lbQty);
+    tierButtons.forEach(btn => {
+      const tQty = Number(btn.dataset.tierQty);
+      const isActive = tQty === activeTier;
+      btn.classList.toggle('border-bf-red', isActive);
+      btn.classList.toggle('bg-bf-red/5', isActive);
+      btn.classList.toggle('border-gray-200', !isActive);
+      btn.classList.toggle('bg-bf-white', !isActive);
+    });
   };
+
+  tierButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      lbQty = Number(btn.dataset.tierQty) || 1;
+      updateLightboxPricing();
+    });
+  });
 
   if (minusBtn) minusBtn.addEventListener('click', () => { if (lbQty > 1) { lbQty--; updateLightboxPricing(); } });
   if (plusBtn) plusBtn.addEventListener('click', () => { if (lbQty < 99) { lbQty++; updateLightboxPricing(); } });
@@ -1121,7 +1155,7 @@ window.checkoutCart = function () {
   modal.id = 'checkout-modal';
   modal.className = 'fixed inset-0 bg-black/60 z-[60] flex flex-col items-center justify-end md:justify-center fade-in px-4 pb-4 md:p-4';
   modal.innerHTML = `
-    <div class="bg-white w-full max-w-sm p-8 shadow-2xl relative">
+    <div class="bg-white w-full max-w-sm p-8 rounded-2xl shadow-2xl relative">
       <button onclick="document.getElementById('checkout-modal').remove()" aria-label="Cerrar checkout" class="absolute top-4 right-4 text-gray-400 hover:text-black">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
@@ -1131,15 +1165,15 @@ window.checkoutCart = function () {
       <div class="space-y-6 mb-8">
         <div>
           <label class="block text-[10px] uppercase tracking-[0.1em] font-bold opacity-50 mb-1">Nombre y Apellido</label>
-          <input type="text" id="chk-name" class="w-full border-b border-gray-300 py-2 outline-none focus:border-black text-sm" placeholder="Ej. Camila Giraldo" />
+          <input type="text" id="chk-name" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-black text-sm" placeholder="Ej. Camila Giraldo" />
         </div>
         <div>
           <label class="block text-[10px] uppercase tracking-[0.1em] font-bold opacity-50 mb-1">WhatsApp</label>
-          <input type="tel" id="chk-phone" class="w-full border-b border-gray-300 py-2 outline-none focus:border-black text-sm" placeholder="Ej. 3001234567" />
+          <input type="tel" id="chk-phone" class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:border-black text-sm" placeholder="Ej. 3001234567" />
         </div>
       </div>
 
-      <button id="chk-submit" class="w-full bg-bf-black text-white text-[11px] font-bold tracking-[0.2em] uppercase py-4 hover:bg-gray-800 transition-colors shadow-lg">Confirmar y Enviar</button>
+      <button id="chk-submit" class="w-full bg-bf-black text-white rounded-xl text-[11px] font-bold tracking-[0.2em] uppercase py-4 hover:bg-gray-800 transition-colors shadow-lg">Confirmar y Enviar</button>
     </div>
   `;
   document.body.appendChild(modal);
