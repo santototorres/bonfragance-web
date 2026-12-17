@@ -1,0 +1,69 @@
+name: Import Products
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Ejecutar en modo simulación (--dry-run)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create scripts and data directories on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            mkdir -p /home/ytbnaggkgz/bonfragance.store/scripts /home/ytbnaggkgz/bonfragance.store/data
+
+      - name: Upload import-products.js via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "scripts/import-products.js"
+          target: "/home/ytbnaggkgz/bonfragance.store/scripts"
+          strip_components: 1
+
+      - name: Upload catalogo_perfumes_tienda (1).csv via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "data/catalogo_perfumes_tienda (1).csv"
+          target: "/home/ytbnaggkgz/bonfragance.store/data"
+          strip_components: 1
+
+      - name: Run product import script via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            source /home/ytbnaggkgz/nodevenv/bonfragance.store/22/bin/activate
+            cd /home/ytbnaggkgz/bonfragance.store
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              node scripts/import-products.js --dry-run
+            else
+              node scripts/import-products.js
+            fi
