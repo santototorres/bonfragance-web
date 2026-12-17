@@ -152,7 +152,7 @@ async function main() {
   const stats = {
     read: dataRows.length,
     toInsert: 0,
-    skippedExisting: 0,
+    toUpdate: 0,
     errors: 0
   };
   const errorDetails = [];
@@ -249,18 +249,14 @@ async function main() {
     }
 
     const recordsToInsert = [];
-    const skippedList = [];
+    const recordsToUpdate = [];
 
     for (const rec of validRecords) {
       const nName = normalizeText(rec.name);
       const existingMatch = existingNameMap.get(nName);
       if (existingMatch) {
-        stats.skippedExisting++;
-        skippedList.push({
-          csvName: rec.name,
-          dbId: existingMatch.id,
-          dbName: existingMatch.name
-        });
+        stats.toUpdate++;
+        recordsToUpdate.push({ rec, existingId: existingMatch.id, dbName: existingMatch.name });
       } else {
         stats.toInsert++;
         recordsToInsert.push(rec);
@@ -269,22 +265,57 @@ async function main() {
 
     if (IS_DRY_RUN) {
       console.log(`\n📦 Total actual en Product: ${existingAll.length}`);
-      console.log('\n⏭️  Lista de nombres omitidos por existir en BD:');
-      if (skippedList.length === 0) {
-        console.log('  (Ninguno)');
-      } else {
-        skippedList.forEach((item, idx) => {
-          console.log(`  ${idx + 1}. "${item.csvName}" (ya existe como ${item.dbId}: "${item.dbName}")`);
-        });
-      }
     }
 
     if (!IS_DRY_RUN) {
       await conn.beginTransaction();
+      const insertedIds = [];
+
+      for (const item of recordsToUpdate) {
+        const { rec, existingId } = item;
+        const imageVal = rec.image === null && !imageNullable ? '' : rec.image;
+        const updateFields = [
+          '`brand` = ?',
+          '`price` = ?',
+          '`price_2` = ?',
+          '`price_3` = ?',
+          '`price_4` = ?',
+          '`price_6` = ?',
+          '`price_12` = ?',
+          '`price_30` = ?',
+          '`image` = ?',
+          '`description` = ?',
+          '`updatedAt` = NOW()'
+        ];
+        const updateParams = [
+          rec.brand,
+          rec.price,
+          rec.price_2,
+          rec.price_3,
+          rec.price_4,
+          rec.price_6,
+          rec.price_12,
+          rec.price_30,
+          imageVal,
+          rec.description
+        ];
+
+        if (hasCategoryCol) {
+          updateFields.push('`category` = ?');
+          updateParams.push(rec.gender);
+        }
+
+        updateParams.push(existingId);
+        await conn.execute(
+          `UPDATE \`Product\` SET ${updateFields.join(', ')} WHERE \`id\` = ?`,
+          updateParams
+        );
+      }
 
       for (const rec of recordsToInsert) {
         const imageVal = rec.image === null && !imageNullable ? '' : rec.image;
         const newId = generateId();
+        insertedIds.push(newId);
         const insertCols = [
           '`id`', '`slug`', '`name`', '`price`',
           '`price_2`', '`price_3`', '`price_4`', '`price_6`', '`price_12`', '`price_30`',
@@ -327,15 +358,35 @@ async function main() {
 
       await conn.commit();
       console.log('✅ Transacción confirmada (COMMIT).');
+
+      // Verificación post-importación
+      const [[totalRow]] = await conn.query('SELECT COUNT(*) AS total FROM `Product`');
+      const [dupSlugs] = await conn.query(
+        "SELECT `slug`, COUNT(*) AS cnt FROM `Product` WHERE `slug` IS NOT NULL AND `slug` <> '' GROUP BY `slug` HAVING cnt > 1"
+      );
+      let newHiddenCount = 0;
+      if (insertedIds.length > 0) {
+        const idPlaceholders = insertedIds.map(() => '?').join(', ');
+        const [[hiddenRow]] = await conn.query(
+          `SELECT COUNT(*) AS cnt FROM \`Product\` WHERE \`id\` IN (${idPlaceholders}) AND \`is_visible\` = 0 AND \`isActive\` = 0`,
+          insertedIds
+        );
+        newHiddenCount = hiddenRow.cnt;
+      }
+
+      console.log('\n🔍 Verificación post-importación:');
+      console.log(`- Total productos en BD:               ${totalRow.total}`);
+      console.log(`- Slugs duplicados en BD:              ${dupSlugs.length}`);
+      console.log(`- Nuevos ocultos (is_visible=0, isActive=0): ${newHiddenCount} / ${insertedIds.length}`);
     } else {
       console.log('\nℹ️  DRY-RUN completado. No se escribió ningún dato en MySQL.');
     }
 
     console.log('\n📊 Resumen de importación:');
-    console.log(`- Total de filas leídas:             ${stats.read}`);
-    console.log(`- Filas a insertar:                  ${stats.toInsert}`);
-    console.log(`- Filas omitidas por nombre existe:  ${stats.skippedExisting}`);
-    console.log(`- Filas con error:                   ${stats.errors}`);
+    console.log(`- Filas leídas:       ${stats.read}`);
+    console.log(`- Filas a insertar:   ${stats.toInsert}`);
+    console.log(`- Filas a actualizar: ${stats.toUpdate}`);
+    console.log(`- Filas con error:    ${stats.errors}`);
 
     if (errorDetails.length > 0) {
       console.log('\n⚠️ Detalle de errores:');
