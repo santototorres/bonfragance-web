@@ -1,7 +1,8 @@
 /**
  * scripts/import-products.js
  * Importa productos desde CSV UTF-8 usando la conexión MySQL existente (lib/db.js).
- * No borra productos existentes. Hace upsert por slug dentro de una transacción.
+ * No borra ni actualiza productos existentes: si el nombre normalizado ya existe
+ * en Product, omite la fila. Si no existe, inserta con is_visible = 0 e isActive = 0.
  *
  * Uso:
  *   node scripts/import-products.js --dry-run
@@ -122,6 +123,7 @@ function normalizeText(str) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -150,7 +152,7 @@ async function main() {
   const stats = {
     read: dataRows.length,
     toInsert: 0,
-    toUpdate: 0,
+    skippedExisting: 0,
     errors: 0
   };
   const errorDetails = [];
@@ -238,81 +240,41 @@ async function main() {
     const imageNullable = existingCols.get('image') ? existingCols.get('image').Null === 'YES' : true;
 
     const [existingAll] = await conn.query('SELECT `id`, `name`, `brand`, `slug` FROM `Product`');
-    const slugMap = new Map(
-      existingAll
-        .filter(p => p.slug !== null && String(p.slug).trim() !== '')
-        .map(p => [String(p.slug).toLowerCase(), p.id])
-    );
+    const existingNameMap = new Map();
+    for (const p of existingAll) {
+      const nName = normalizeText(p.name);
+      if (nName && !existingNameMap.has(nName)) {
+        existingNameMap.set(nName, p);
+      }
+    }
+
+    const recordsToInsert = [];
+    const skippedList = [];
 
     for (const rec of validRecords) {
-      if (slugMap.has(rec.slug)) {
-        stats.toUpdate++;
+      const nName = normalizeText(rec.name);
+      const existingMatch = existingNameMap.get(nName);
+      if (existingMatch) {
+        stats.skippedExisting++;
+        skippedList.push({
+          csvName: rec.name,
+          dbId: existingMatch.id,
+          dbName: existingMatch.name
+        });
       } else {
         stats.toInsert++;
+        recordsToInsert.push(rec);
       }
     }
 
     if (IS_DRY_RUN) {
       console.log(`\n📦 Total actual en Product: ${existingAll.length}`);
-      console.log('\n📋 Primeros 20 productos existentes (id | brand | name | slug):');
-      existingAll.slice(0, 20).forEach((p, idx) => {
-        console.log(`  ${idx + 1}. ${p.id} | ${p.brand || ''} | ${p.name || ''} | ${p.slug ?? 'NULL'}`);
-      });
-
-      const byNormName = new Map();
-      const byNormNameBrand = new Map();
-      for (const p of existingAll) {
-        const nName = normalizeText(p.name);
-        const nBrand = normalizeText(p.brand);
-        if (!byNormName.has(nName)) byNormName.set(nName, []);
-        byNormName.get(nName).push(p);
-
-        const nbKey = `${nName}|||${nBrand}`;
-        if (!byNormNameBrand.has(nbKey)) byNormNameBrand.set(nbKey, []);
-        byNormNameBrand.get(nbKey).push(p);
-      }
-
-      let exactNameMatches = 0;
-      let nameBrandMatches = 0;
-      let existingSlugMatches = 0;
-      const duplicateExamples = [];
-
-      for (const rec of validRecords) {
-        const nName = normalizeText(rec.name);
-        const nBrand = normalizeText(rec.brand);
-        const nbKey = `${nName}|||${nBrand}`;
-
-        const nameHits = byNormName.get(nName) || [];
-        const nbHits = byNormNameBrand.get(nbKey) || [];
-        if (nameHits.length > 0) exactNameMatches++;
-        if (nbHits.length > 0) nameBrandMatches++;
-        if (slugMap.has(rec.slug)) existingSlugMatches++;
-
-        if (nameHits.length > 0 && duplicateExamples.length < 10) {
-          const hit = nbHits[0] || nameHits[0];
-          duplicateExamples.push({
-            csvName: rec.name,
-            csvBrand: rec.brand,
-            csvSlug: rec.slug,
-            dbId: hit.id,
-            dbName: hit.name,
-            dbBrand: hit.brand,
-            dbSlug: hit.slug ?? 'NULL',
-            matchType: nbHits.length > 0 ? 'nombre+marca' : 'solo-nombre'
-          });
-        }
-      }
-
-      console.log('\n🔎 Análisis de duplicados (CSV vs Product):');
-      console.log(`- Coinciden por nombre normalizado exacto: ${exactNameMatches}`);
-      console.log(`- Coinciden por nombre + marca normalizados: ${nameBrandMatches}`);
-      console.log(`- Slugs del CSV que ya existen en BD:      ${existingSlugMatches}`);
-      console.log('\n🧪 Ejemplos de posibles duplicados (hasta 10):');
-      if (duplicateExamples.length === 0) {
-        console.log('  (Sin coincidencias exactas por nombre normalizado)');
+      console.log('\n⏭️  Lista de nombres omitidos por existir en BD:');
+      if (skippedList.length === 0) {
+        console.log('  (Ninguno)');
       } else {
-        duplicateExamples.forEach((ex, idx) => {
-          console.log(`  ${idx + 1}. [${ex.matchType}] CSV: "${ex.csvName}" (${ex.csvBrand}) -> BD (${ex.dbId}): "${ex.dbName}" (${ex.dbBrand}) [slug BD: ${ex.dbSlug}]`);
+        skippedList.forEach((item, idx) => {
+          console.log(`  ${idx + 1}. "${item.csvName}" (ya existe como ${item.dbId}: "${item.dbName}")`);
         });
       }
     }
@@ -320,114 +282,60 @@ async function main() {
     if (!IS_DRY_RUN) {
       await conn.beginTransaction();
 
-      for (const rec of validRecords) {
+      for (const rec of recordsToInsert) {
         const imageVal = rec.image === null && !imageNullable ? '' : rec.image;
-        const existingId = slugMap.get(rec.slug);
+        const newId = generateId();
+        const insertCols = [
+          '`id`', '`slug`', '`name`', '`price`',
+          '`price_2`', '`price_3`', '`price_4`', '`price_6`', '`price_12`', '`price_30`',
+          '`brand`', '`family`', '`intensity`', '`description`', '`image`',
+          '`is_visible`', '`isActive`', '`is_out_of_stock`',
+          '`size`', '`type`', '`occasion`', '`notes`', '`featured`',
+          '`createdAt`', '`updatedAt`'
+        ];
+        const insertVals = [
+          newId, rec.slug, rec.name, rec.price,
+          rec.price_2, rec.price_3, rec.price_4, rec.price_6, rec.price_12, rec.price_30,
+          rec.brand, rec.family, rec.intensity, rec.description, imageVal,
+          0, 0, rec.is_out_of_stock,
+          '100 ml', 'EDP', 'Todo Ocasión', '[]', 0
+        ];
 
-        if (existingId) {
-          const updateFields = [
-            '`name` = ?',
-            '`price` = ?',
-            '`price_2` = ?',
-            '`price_3` = ?',
-            '`price_4` = ?',
-            '`price_6` = ?',
-            '`price_12` = ?',
-            '`price_30` = ?',
-            '`brand` = ?',
-            '`family` = ?',
-            '`intensity` = ?',
-            '`description` = ?',
-            '`image` = ?',
-            '`is_visible` = ?',
-            '`isActive` = ?',
-            '`is_out_of_stock` = ?',
-            '`updatedAt` = NOW()'
-          ];
-          const updateParams = [
-            rec.name,
-            rec.price,
-            rec.price_2,
-            rec.price_3,
-            rec.price_4,
-            rec.price_6,
-            rec.price_12,
-            rec.price_30,
-            rec.brand,
-            rec.family,
-            rec.intensity,
-            rec.description,
-            imageVal,
-            0,
-            0,
-            rec.is_out_of_stock
-          ];
-
-          if (hasGenderCol) {
-            updateFields.push('`gender` = ?');
-            updateParams.push(rec.gender);
-          }
-          if (hasCategoryCol) {
-            updateFields.push('`category` = ?');
-            updateParams.push(rec.gender);
-          }
-
-          updateParams.push(existingId);
-          await conn.execute(`UPDATE \`Product\` SET ${updateFields.join(', ')} WHERE \`id\` = ?`, updateParams);
-        } else {
-          const newId = generateId();
-          const insertCols = [
-            '`id`', '`slug`', '`name`', '`price`',
-            '`price_2`', '`price_3`', '`price_4`', '`price_6`', '`price_12`', '`price_30`',
-            '`brand`', '`family`', '`intensity`', '`description`', '`image`',
-            '`is_visible`', '`isActive`', '`is_out_of_stock`',
-            '`size`', '`type`', '`occasion`', '`notes`', '`featured`',
-            '`createdAt`', '`updatedAt`'
-          ];
-          const insertVals = [
-            newId, rec.slug, rec.name, rec.price,
-            rec.price_2, rec.price_3, rec.price_4, rec.price_6, rec.price_12, rec.price_30,
-            rec.brand, rec.family, rec.intensity, rec.description, imageVal,
-            0, 0, rec.is_out_of_stock,
-            '100 ml', 'EDP', 'Todo Ocasión', '[]', 0
-          ];
-
-          if (hasGenderCol) {
-            insertCols.push('`gender`');
-            insertVals.push(rec.gender);
-          }
-          if (hasCategoryCol) {
-            insertCols.push('`category`');
-            insertVals.push(rec.gender);
-          }
-          if (existingCols.has('weather')) {
-            insertCols.push('`weather`');
-            insertVals.push('Todo clima');
-          }
-          if (existingCols.has('popularity')) {
-            insertCols.push('`popularity`');
-            insertVals.push('Moderno');
-          }
-
-          const placeholders = insertVals.map(() => '?').join(', ') + ', NOW(), NOW()';
-          await conn.execute(
-            `INSERT INTO \`Product\` (${insertCols.join(', ')}) VALUES (${placeholders})`,
-            insertVals
-          );
+        if (hasGenderCol) {
+          insertCols.push('`gender`');
+          insertVals.push(rec.gender);
         }
+        if (hasCategoryCol) {
+          insertCols.push('`category`');
+          insertVals.push(rec.gender);
+        }
+        if (existingCols.has('weather')) {
+          insertCols.push('`weather`');
+          insertVals.push('Todo clima');
+        }
+        if (existingCols.has('popularity')) {
+          insertCols.push('`popularity`');
+          insertVals.push('Moderno');
+        }
+
+        const placeholders = insertVals.map(() => '?').join(', ') + ', NOW(), NOW()';
+        await conn.execute(
+          `INSERT INTO \`Product\` (${insertCols.join(', ')}) VALUES (${placeholders})`,
+          insertVals
+        );
       }
 
       await conn.commit();
       console.log('✅ Transacción confirmada (COMMIT).');
     } else {
-      console.log('ℹ️  DRY-RUN completado. No se escribió ningún dato en MySQL.');
+      console.log('\nℹ️  DRY-RUN completado. No se escribió ningún dato en MySQL.');
     }
 
     console.log('\n📊 Resumen de importación:');
-    console.log(`- Filas leídas:       ${stats.read}`);
-    console.log(`- Filas a insertar:   ${stats.toInsert}`);
-    console.log(`- Filas a actualizar: ${stats.toUpdate}`);
-    console.log(`- Filas con error:    ${stats.errors}`);
+    console.log(`- Total de filas leídas:             ${stats.read}`);
+    console.log(`- Filas a insertar:                  ${stats.toInsert}`);
+    console.log(`- Filas omitidas por nombre existe:  ${stats.skippedExisting}`);
+    console.log(`- Filas con error:                   ${stats.errors}`);
 
     if (errorDetails.length > 0) {
       console.log('\n⚠️ Detalle de errores:');
