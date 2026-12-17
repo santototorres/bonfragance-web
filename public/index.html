@@ -49,12 +49,11 @@
 <body class="bg-bf-white text-bf-black font-sans antialiased overflow-x-hidden">
 
   <!-- 1. Header con logo, buscador y carrito -->
-  <header id="main-header" class="fixed top-0 left-0 w-full z-40 transition-colors duration-300 bg-transparent text-bf-white py-4 px-4 md:px-12 border-b border-transparent">
-    <div class="header-bg absolute inset-0 bg-bf-white/95 backdrop-blur-md opacity-0 transition-opacity duration-300 border-b border-gray-100"></div>
-    <div class="relative z-10 max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+  <header id="main-header" class="sticky top-0 z-50 w-full bg-bf-black text-bf-white py-3 md:py-3.5 px-4 md:px-12 border-b border-white/10">
+    <div class="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
       <div class="flex items-center gap-4 md:w-1/3">
         <a href="/">
-          <img src="/logos/Bon Fragance horizontal claro.png" alt="Bon Fragance" id="logo-img" class="h-[44px] md:h-[64px] object-contain transition-all duration-300 drop-shadow-sm" />
+          <img src="/logos/Bon Fragance horizontal claro.png" alt="Bon Fragance" id="logo-img" class="h-[40px] md:h-[44px] object-contain" />
         </a>
       </div>
 
@@ -66,9 +65,9 @@
             autocomplete="off"
             placeholder="Buscar perfume, marca o nota..."
             aria-label="Buscar perfume, marca o nota"
-            class="w-full border border-current/25 rounded-lg bg-transparent py-2 pl-3 pr-8 text-xs tracking-wider outline-none focus:border-current placeholder:text-current/60"
+            class="w-full border border-white/25 rounded-lg bg-transparent py-2 pl-3 pr-8 text-xs tracking-wider text-bf-white outline-none focus:border-bf-gold placeholder:text-white/60"
           />
-          <svg class="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 opacity-70 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
           </svg>
           <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-bf-white text-bf-black border border-gray-200 rounded-2xl shadow-2xl z-50 max-h-96 overflow-y-auto"></div>
@@ -76,41 +75,32 @@
       </div>
 
       <div class="flex items-center justify-end gap-5 md:w-1/3">
-        <a href="#catalogo" class="hidden sm:inline-block text-xs tracking-widest uppercase font-medium hover:opacity-70 transition-opacity">Catálogo</a>
-        <button id="cart-toggle" class="text-xs md:text-sm tracking-widest hover:opacity-70 transition-opacity uppercase font-medium flex items-center gap-2">
+        <a href="#catalogo" class="hidden sm:inline-block text-xs tracking-widest uppercase font-medium text-bf-white hover:text-bf-gold transition-colors">Catálogo</a>
+        <button id="cart-toggle" class="text-xs md:text-sm tracking-widest text-bf-white hover:text-bf-gold transition-colors uppercase font-medium flex items-center gap-2">
           Carrito
         </button>
       </div>
     </div>
 
     <!-- Buscador móvil en header -->
-    <div class="relative z-10 md:hidden mt-3" id="search-box-mobile">
+    <div class="md:hidden mt-2.5" id="search-box-mobile">
       <input
         type="search"
         id="search-input-mobile"
         autocomplete="off"
         placeholder="Buscar perfume, marca o nota..."
         aria-label="Buscar perfume, marca o nota"
-        class="w-full border border-current/25 rounded-lg bg-transparent py-1.5 px-3 text-xs tracking-wider outline-none focus:border-current placeholder:text-current/60"
+        class="w-full border border-white/25 rounded-lg bg-transparent py-1.5 px-3 text-xs tracking-wider text-bf-white outline-none focus:border-bf-gold placeholder:text-white/60"
       />
       <div id="search-dropdown-mobile" class="hidden absolute left-0 right-0 top-full mt-2 bg-bf-white text-bf-black border border-gray-200 rounded-2xl shadow-2xl z-50 max-h-80 overflow-y-auto"></div>
     </div>
   </header>
 
-  <main class="w-full">
+  <main class="w-full overflow-x-hidden">
 
-    <!-- 2. Hero existente sin cambios -->
-    <section id="hero" class="relative h-screen w-full flex items-center justify-center overflow-hidden bg-bf-black">
-      <img src="/images/hero.jpeg" alt="BonFragance" class="absolute inset-0 w-full h-full object-cover opacity-80" />
-      <div class="absolute inset-0 bg-black/30"></div>
-      <div class="relative z-10 text-center text-bf-white flex flex-col items-center mt-12 md:mt-0 px-4">
-        <h1 class="font-display text-4xl md:text-7xl font-bold tracking-[0.2em] md:tracking-[0.3em] mb-4 drop-shadow-xl text-center leading-tight">LA ESENCIA<br>DEL LUJO</h1>
-        <p class="font-sans text-xs md:text-sm tracking-[0.2em] mb-12 opacity-90 font-light mt-4">PERFUMERÍA DE AUTOR & NICHO</p>
-        <a href="#catalogo" class="group relative px-8 md:px-12 py-4 border border-bf-white overflow-hidden transition-all duration-300">
-          <span class="absolute inset-0 bg-bf-white translate-y-full transition-transform duration-300 ease-in-out group-hover:translate-y-0"></span>
-          <span class="relative z-10 text-bf-white group-hover:text-bf-black tracking-widest text-xs font-semibold uppercase transition-colors duration-300">Explorar Catálogo</span>
-        </a>
-      </div>
+    <!-- 2. Hero limpio justo debajo del header -->
+    <section id="hero" class="relative w-full h-[calc(100vh-108px)] md:h-[calc(100vh-72px)] overflow-hidden bg-bf-black">
+      <img src="/images/hero.jpeg" alt="BonFragance" class="w-full h-full object-cover object-center" />
     </section>
 
     <!-- 3. Carrusel de marcas más bajo, solo el carrusel -->
@@ -157,7 +147,7 @@
       <div id="mobile-chip-filters" class="md:hidden space-y-3 py-3 border-b border-gray-100 mb-3"></div>
 
       <!-- Barra de filtros sticky horizontal en desktop -->
-      <div id="sticky-filter-bar" class="hidden md:block sticky top-[76px] lg:top-[84px] z-30 bg-bf-white/95 backdrop-blur-md border-b border-gray-100 py-3 mb-4">
+      <div id="sticky-filter-bar" class="hidden md:block sticky top-[72px] z-30 bg-bf-white/95 backdrop-blur-md border-b border-gray-100 py-3 mb-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div id="desktop-filter-bar" class="flex flex-wrap items-center gap-2"></div>
           <button id="reset-filters" class="text-[10px] font-semibold tracking-widest uppercase underline opacity-60 hover:opacity-100 transition-opacity">

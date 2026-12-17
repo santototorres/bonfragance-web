@@ -1227,29 +1227,6 @@ window.checkoutCart = function () {
 // ── UI ────────────────────────────────────────────────────────────────────────
 
 function initUI() {
-  const header = document.getElementById('main-header');
-  const hero = document.getElementById('hero');
-  const logo = document.getElementById('logo-img');
-
-  const updateHeaderOnScroll = () => {
-    if (!header) return;
-    const isSolid = !hero || window.scrollY > 40;
-    if (isSolid) {
-      header.classList.add('header-solid');
-      header.classList.remove('text-bf-white');
-      if (logo) logo.src = '/logos/Bon Fragance horizontal oscuro.png';
-    } else {
-      header.classList.remove('header-solid');
-      header.classList.add('text-bf-white');
-      if (logo) logo.src = '/logos/Bon Fragance horizontal claro.png';
-    }
-  };
-
-  if (header) {
-    updateHeaderOnScroll();
-    window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-  }
-
   const lbModal = document.getElementById('product-lightbox');
   const lbClose = document.getElementById('lightbox-close');
   if (lbClose) lbClose.addEventListener('click', window.closeLightbox);
