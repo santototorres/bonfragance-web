@@ -134,6 +134,30 @@ function getGroupProgressText(totalQty) {
   return 'Ya tienes el mejor precio por cantidad';
 }
 
+function computeGroupTotal(totalQty, unitPrice, rawItems) {
+  const regularTotal = unitPrice * totalQty;
+  if (totalQty <= 1) return unitPrice;
+
+  const maxP2 = getGroupMaxTierPrice(rawItems, 'price_2');
+  const maxP3 = getGroupMaxTierPrice(rawItems, 'price_3');
+  const maxP4 = getGroupMaxTierPrice(rawItems, 'price_4');
+  const maxP6 = getGroupMaxTierPrice(rawItems, 'price_6');
+  const maxP12 = getGroupMaxTierPrice(rawItems, 'price_12');
+  const maxP30 = getGroupMaxTierPrice(rawItems, 'price_30');
+
+  if (totalQty >= 30 && maxP30 > 0) return maxP30 * totalQty;
+  if (totalQty >= 12 && maxP12 > 0) return maxP12 * totalQty;
+  if (totalQty >= 6 && maxP6 > 0) return maxP6 * totalQty;
+  if (totalQty >= 4 && maxP4 > 0) return maxP4 * totalQty;
+  if (totalQty >= 3 && maxP3 > 0) {
+    return Math.floor(totalQty / 3) * maxP3 + (totalQty % 3) * unitPrice;
+  }
+  if (totalQty >= 2 && maxP2 > 0) {
+    return Math.floor(totalQty / 2) * maxP2 + (totalQty % 2) * unitPrice;
+  }
+  return regularTotal;
+}
+
 function calculateGroupedCart(cartItems) {
   const groupMap = new Map();
 
@@ -155,29 +179,7 @@ function calculateGroupedCart(cartItems) {
     const rawItems = entries.map(e => e.item);
     const totalQty = entries.reduce((sum, e) => sum + e.qty, 0);
     const regularTotal = unitPrice * totalQty;
-
-    let groupTotal = regularTotal;
-    if (totalQty === 1) {
-      groupTotal = unitPrice;
-    } else if (totalQty === 2) {
-      const maxP2 = getGroupMaxTierPrice(rawItems, 'price_2');
-      groupTotal = maxP2 > 0 ? maxP2 : regularTotal;
-    } else if (totalQty === 3) {
-      const maxP3 = getGroupMaxTierPrice(rawItems, 'price_3');
-      groupTotal = maxP3 > 0 ? maxP3 : regularTotal;
-    } else if (totalQty >= 4 && totalQty <= 5) {
-      const maxP4 = getGroupMaxTierPrice(rawItems, 'price_4');
-      groupTotal = maxP4 > 0 ? maxP4 * totalQty : regularTotal;
-    } else if (totalQty >= 6 && totalQty <= 11) {
-      const maxP6 = getGroupMaxTierPrice(rawItems, 'price_6');
-      groupTotal = maxP6 > 0 ? maxP6 * totalQty : regularTotal;
-    } else if (totalQty >= 12 && totalQty <= 29) {
-      const maxP12 = getGroupMaxTierPrice(rawItems, 'price_12');
-      groupTotal = maxP12 > 0 ? maxP12 * totalQty : regularTotal;
-    } else if (totalQty >= 30) {
-      const maxP30 = getGroupMaxTierPrice(rawItems, 'price_30');
-      groupTotal = maxP30 > 0 ? maxP30 * totalQty : regularTotal;
-    }
+    const groupTotal = computeGroupTotal(totalQty, unitPrice, rawItems);
 
     // Reparto proporcional exacto con ajuste en la última referencia
     const weights = entries.map(e => unitPrice * e.qty);
