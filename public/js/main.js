@@ -113,6 +113,120 @@ function getEffectiveUnitPrice(quantity, product) {
   return Math.round(subtotal / qty);
 }
 
+function getGroupMaxTierPrice(items, field) {
+  let maxVal = 0;
+  for (const item of items) {
+    const val = item[field] !== null && item[field] !== undefined ? Number(item[field]) : 0;
+    if (!Number.isNaN(val) && val > maxVal) {
+      maxVal = val;
+    }
+  }
+  return maxVal;
+}
+
+function getGroupProgressText(totalQty) {
+  if (totalQty <= 1) return 'Agrega 1 más para el precio de 2';
+  if (totalQty === 2) return 'Agrega 1 más para el precio de 3';
+  if (totalQty === 3) return 'Agrega 1 más para el precio de 4';
+  if (totalQty <= 5) return `Agrega ${6 - totalQty} más para el precio de 6`;
+  if (totalQty <= 11) return `Agrega ${12 - totalQty} más para el precio de 12`;
+  if (totalQty <= 29) return `Agrega ${30 - totalQty} más para el precio de 30`;
+  return 'Ya tienes el mejor precio por cantidad';
+}
+
+function calculateGroupedCart(cartItems) {
+  const groupMap = new Map();
+
+  for (const rawItem of (cartItems || [])) {
+    const qty = Math.max(1, Number(rawItem.quantity) || 1);
+    const unitPrice = Math.round(Number(rawItem.price) || 0);
+    if (!groupMap.has(unitPrice)) {
+      groupMap.set(unitPrice, []);
+    }
+    groupMap.get(unitPrice).push({ item: rawItem, qty });
+  }
+
+  const groups = [];
+  let totalCount = 0;
+  let totalSavings = 0;
+  let finalTotal = 0;
+
+  for (const [unitPrice, entries] of groupMap.entries()) {
+    const rawItems = entries.map(e => e.item);
+    const totalQty = entries.reduce((sum, e) => sum + e.qty, 0);
+    const regularTotal = unitPrice * totalQty;
+
+    let groupTotal = regularTotal;
+    if (totalQty === 1) {
+      groupTotal = unitPrice;
+    } else if (totalQty === 2) {
+      const maxP2 = getGroupMaxTierPrice(rawItems, 'price_2');
+      groupTotal = maxP2 > 0 ? maxP2 : regularTotal;
+    } else if (totalQty === 3) {
+      const maxP3 = getGroupMaxTierPrice(rawItems, 'price_3');
+      groupTotal = maxP3 > 0 ? maxP3 : regularTotal;
+    } else if (totalQty >= 4 && totalQty <= 5) {
+      const maxP4 = getGroupMaxTierPrice(rawItems, 'price_4');
+      groupTotal = maxP4 > 0 ? maxP4 * totalQty : regularTotal;
+    } else if (totalQty >= 6 && totalQty <= 11) {
+      const maxP6 = getGroupMaxTierPrice(rawItems, 'price_6');
+      groupTotal = maxP6 > 0 ? maxP6 * totalQty : regularTotal;
+    } else if (totalQty >= 12 && totalQty <= 29) {
+      const maxP12 = getGroupMaxTierPrice(rawItems, 'price_12');
+      groupTotal = maxP12 > 0 ? maxP12 * totalQty : regularTotal;
+    } else if (totalQty >= 30) {
+      const maxP30 = getGroupMaxTierPrice(rawItems, 'price_30');
+      groupTotal = maxP30 > 0 ? maxP30 * totalQty : regularTotal;
+    }
+
+    // Reparto proporcional exacto con ajuste en la última referencia
+    const weights = entries.map(e => unitPrice * e.qty);
+    const sumWeights = weights.reduce((sum, w) => sum + w, 0);
+    let allocated = 0;
+
+    const groupEntries = entries.map((e, idx) => {
+      let subtotal = 0;
+      if (sumWeights > 0 && groupTotal > 0) {
+        if (idx === entries.length - 1) {
+          subtotal = groupTotal - allocated;
+        } else {
+          subtotal = Math.round((groupTotal * weights[idx]) / sumWeights);
+          allocated += subtotal;
+        }
+      }
+      return {
+        item: e.item,
+        qty: e.qty,
+        subtotal,
+        effectiveUnitPrice: Math.round(subtotal / e.qty)
+      };
+    });
+
+    const groupSavings = totalQty > 1 ? Math.max(0, regularTotal - groupTotal) : 0;
+
+    groups.push({
+      unitPrice,
+      totalQty,
+      regularTotal,
+      groupTotal,
+      groupSavings,
+      progressText: getGroupProgressText(totalQty),
+      items: groupEntries
+    });
+
+    totalCount += totalQty;
+    totalSavings += groupSavings;
+    finalTotal += groupTotal;
+  }
+
+  return {
+    groups,
+    totalCount,
+    totalSavings: Math.max(0, totalSavings),
+    finalTotal
+  };
+}
+
 function formatCOP(amount) {
   return `$${(Number(amount) || 0).toLocaleString('es-CO')}`;
 }
@@ -1059,21 +1173,10 @@ function updateCartUI() {
   const savingsRow = document.getElementById('cart-savings-row');
   const savingsEl = document.getElementById('cart-savings');
 
-  let count = 0;
-  let totalSavings = 0;
-  let finalTotal = 0;
-
-  cart.forEach(item => {
-    const qty = Math.max(1, Number(item.quantity) || 1);
-    const lineSubtotal = getLineSubtotal(qty, item);
-    const lineSavings = Math.max(0, (qty * (Number(item.price) || 0)) - lineSubtotal);
-    count += qty;
-    totalSavings += lineSavings;
-    finalTotal += lineSubtotal;
-  });
+  const summary = calculateGroupedCart(cart);
 
   if (cartToggleBtn) {
-    cartToggleBtn.textContent = count > 0 ? `Carrito · ${count} · ${formatCOP(finalTotal)}` : 'Carrito';
+    cartToggleBtn.textContent = summary.totalCount > 0 ? `Carrito · ${summary.totalCount} · ${formatCOP(summary.finalTotal)}` : 'Carrito';
   }
 
   if (!itemsContainer || !totalEl) return;
@@ -1088,35 +1191,54 @@ function updateCartUI() {
       </div>
     `;
   } else {
-    cart.forEach(item => {
-      const qty = Math.max(1, Number(item.quantity) || 1);
-      const lineSubtotal = getLineSubtotal(qty, item);
-      const unitPrice = getEffectiveUnitPrice(qty, item);
+    summary.groups.forEach(group => {
+      const groupWrap = document.createElement('div');
+      groupWrap.className = 'border border-gray-200 rounded-2xl p-3.5 mb-4 bg-white space-y-3 fade-in';
 
-      const el = document.createElement('div');
-      el.className = 'flex gap-4 items-center border-b border-gray-100 pb-4 fade-in';
-      el.innerHTML = `
-        <div class="w-20 h-20 bg-bf-vapor flex-shrink-0 flex items-center justify-center p-2">
-          <img src="${escHtml(item.image || '/logos/Bon Fragance cuadrado oscuro.png')}" alt="${escHtml(item.name)}" class="w-full h-full object-contain mix-blend-multiply" onerror="this.src='/logos/Bon Fragance cuadrado oscuro.png'"/>
+      const unitLabel = group.totalQty === 1 ? 'unidad' : 'unidades';
+      const discountHtml = group.totalQty > 1 && group.groupSavings > 0
+        ? `<p class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">Descuento por cantidad aplicado: ahorras ${formatCOP(group.groupSavings)} en este grupo.</p>`
+        : '';
+
+      groupWrap.innerHTML = `
+        <div class="border-b border-gray-100 pb-2.5 space-y-1.5">
+          <p class="text-xs font-semibold text-bf-black leading-snug">Precio unitario ${formatCOP(group.unitPrice)} — llevas ${group.totalQty} ${unitLabel}. Combina referencias diferentes de este mismo precio para completar el descuento por cantidad.</p>
+          <p class="text-[11px] font-medium text-bf-red">${escHtml(group.progressText)}</p>
+          ${discountHtml}
         </div>
-        <div class="flex-1 min-w-0">
-          <h4 class="font-display text-xs uppercase tracking-widest truncate">${escHtml(item.brand)}</h4>
-          <p class="text-[11px] opacity-70 tracking-wider uppercase truncate">${escHtml(item.name)} (${escHtml(item.size || '')})</p>
-          <p class="text-[11px] text-gray-500 mt-1">Unitario: <span class="font-semibold text-bf-black">${formatCOP(unitPrice)}</span></p>
-          <div class="flex items-center justify-between mt-2">
-            <div class="flex items-center border border-gray-200">
-              <button type="button" class="w-6 h-6 text-xs hover:bg-gray-100 qty-dec" data-id="${escHtml(item.id)}" aria-label="Disminuir cantidad">-</button>
-              <span class="w-7 text-center text-xs font-semibold">${qty}</span>
-              <button type="button" class="w-6 h-6 text-xs hover:bg-gray-100 qty-inc" data-id="${escHtml(item.id)}" aria-label="Aumentar cantidad">+</button>
-            </div>
-            <p class="text-xs font-semibold tracking-widest text-bf-red">${formatCOP(lineSubtotal)}</p>
-          </div>
-        </div>
-        <button type="button" class="text-gray-400 hover:text-bf-black transition-colors p-1.5 remove-item" data-id="${escHtml(item.id)}" aria-label="Eliminar producto">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
+        <div class="space-y-3 group-items-list"></div>
       `;
-      itemsContainer.appendChild(el);
+
+      const listEl = groupWrap.querySelector('.group-items-list');
+
+      group.items.forEach(({ item, qty, subtotal, effectiveUnitPrice }) => {
+        const el = document.createElement('div');
+        el.className = 'flex gap-3 items-center border-b border-gray-100 last:border-b-0 pb-3 last:pb-0';
+        el.innerHTML = `
+          <div class="w-16 h-16 bg-bf-vapor rounded-lg flex-shrink-0 flex items-center justify-center p-1.5">
+            <img src="${escHtml(item.image || '/logos/Bon Fragance cuadrado oscuro.png')}" alt="${escHtml(item.name)}" class="w-full h-full object-contain mix-blend-multiply" onerror="this.src='/logos/Bon Fragance cuadrado oscuro.png'"/>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-display text-xs uppercase tracking-widest truncate">${escHtml(item.brand)}</h4>
+            <p class="text-[11px] opacity-70 tracking-wider uppercase truncate">${escHtml(item.name)} (${escHtml(item.size || '')})</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">Unitario aplicado: <span class="font-semibold text-bf-black">${formatCOP(effectiveUnitPrice)}</span></p>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden">
+                <button type="button" class="w-6 h-6 text-xs hover:bg-gray-100 qty-dec" data-id="${escHtml(item.id)}" aria-label="Disminuir cantidad">-</button>
+                <span class="w-7 text-center text-xs font-semibold">${qty}</span>
+                <button type="button" class="w-6 h-6 text-xs hover:bg-gray-100 qty-inc" data-id="${escHtml(item.id)}" aria-label="Aumentar cantidad">+</button>
+              </div>
+              <p class="text-xs font-semibold tracking-widest text-bf-red">${formatCOP(subtotal)}</p>
+            </div>
+          </div>
+          <button type="button" class="text-gray-400 hover:text-bf-black transition-colors p-1.5 remove-item" data-id="${escHtml(item.id)}" aria-label="Eliminar producto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        `;
+        listEl.appendChild(el);
+      });
+
+      itemsContainer.appendChild(groupWrap);
     });
 
     itemsContainer.querySelectorAll('.qty-dec').forEach(btn => {
@@ -1130,7 +1252,7 @@ function updateCartUI() {
     });
   }
 
-  const savings = Math.max(0, totalSavings);
+  const savings = Math.max(0, summary.totalSavings);
   if (savingsRow && savingsEl) {
     if (savings > 0) {
       savingsRow.classList.remove('hidden');
@@ -1140,7 +1262,7 @@ function updateCartUI() {
     }
   }
 
-  totalEl.textContent = formatCOP(finalTotal);
+  totalEl.textContent = formatCOP(summary.finalTotal);
 }
 
 // ── Checkout (WhatsApp) ───────────────────────────────────────────────────────
@@ -1187,20 +1309,33 @@ window.checkoutCart = function () {
     btn.innerText = 'PROCESANDO...';
     btn.disabled = true;
 
-    const checkoutItems = cart.map(item => ({
-      id: item.id,
-      name: item.name,
-      brand: item.brand,
-      size: item.size,
-      quantity: item.quantity,
-      price: getEffectiveUnitPrice(item.quantity, item)
+    const summary = calculateGroupedCart(cart);
+    const checkoutItems = [];
+    const checkoutGroups = summary.groups.map(g => ({
+      unitPrice: g.unitPrice,
+      totalQty: g.totalQty,
+      groupTotal: g.groupTotal,
+      groupSavings: g.groupSavings,
+      items: g.items.map(entry => {
+        const payloadItem = {
+          id: entry.item.id,
+          name: entry.item.name,
+          brand: entry.item.brand,
+          size: entry.item.size,
+          quantity: entry.qty,
+          price: entry.effectiveUnitPrice,
+          subtotal: entry.subtotal
+        };
+        checkoutItems.push(payloadItem);
+        return payloadItem;
+      })
     }));
 
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: checkoutItems, customerName: name, customerPhone: phone })
+        body: JSON.stringify({ items: checkoutItems, groups: checkoutGroups, customerName: name, customerPhone: phone })
       });
       const json = await res.json();
       if (json.success && json.whatsappUrl) {
